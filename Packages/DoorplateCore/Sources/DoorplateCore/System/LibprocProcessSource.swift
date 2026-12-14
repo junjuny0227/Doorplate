@@ -61,6 +61,30 @@ public struct LibprocProcessSource: ProcessSource {
     return result
   }
 
+  public func parentIDs() -> [Int32: Int32] {
+    guard let pids = try? processIDs() else { return [:] }
+    var result: [Int32: Int32] = [:]
+    let size = Int32(MemoryLayout<proc_bsdshortinfo>.size)
+    for pid in pids {
+      var info = proc_bsdshortinfo()
+      if proc_pidinfo(pid, PROC_PIDT_SHORTBSDINFO, 0, &info, size) == size {
+        result[pid] = Int32(info.pbsi_ppid)
+      }
+    }
+    return result
+  }
+
+  public func memoryFootprint(_ pid: Int32) -> UInt64? {
+    guard pid > 0 else { return nil }
+    var info = rusage_info_v4()
+    let status = withUnsafeMutablePointer(to: &info) {
+      $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) {
+        proc_pid_rusage(pid, RUSAGE_INFO_V4, $0)
+      }
+    }
+    return status == 0 ? info.ri_phys_footprint : nil
+  }
+
   private func unavailable(_ code: Int32) -> Bool {
     code == EPERM || code == EACCES || code == ESRCH
   }
