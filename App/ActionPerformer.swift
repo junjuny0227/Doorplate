@@ -5,6 +5,7 @@ import DoorplateMenu
   private let coordinator: StopCoordinator
   private let prompter: any StopPrompter
   private let terminalBundleID: () -> String
+  private let editorBundleID: () -> String
   private let openSettings: () -> Void
   private let checkForUpdates: () -> Void
   private let quit: () -> Void
@@ -12,12 +13,14 @@ import DoorplateMenu
   init(
     coordinator: StopCoordinator, prompter: any StopPrompter,
     terminalBundleID: @escaping () -> String = { "com.apple.Terminal" },
+    editorBundleID: @escaping () -> String = { EditorApps.automatic },
     openSettings: @escaping () -> Void, checkForUpdates: @escaping () -> Void,
     quit: @escaping () -> Void
   ) {
     self.coordinator = coordinator
     self.prompter = prompter
     self.terminalBundleID = terminalBundleID
+    self.editorBundleID = editorBundleID
     self.openSettings = openSettings
     self.checkForUpdates = checkForUpdates
     self.quit = quit
@@ -37,7 +40,14 @@ import DoorplateMenu
       }
       NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
     case .openInTerminal(let path):
-      openInTerminal(path)
+      open(path, with: TerminalApps.resolved(selected: terminalBundleID(), lookup: Self.lookup))
+    case .openInEditor(let path):
+      // The menu shows the item only while an editor is installed; one removed meanwhile beeps.
+      guard let editor = EditorApps.resolved(selected: editorBundleID(), lookup: Self.lookup) else {
+        reportOpenFailure(path)
+        return
+      }
+      open(path, with: editor.url)
     case .copy(let address):
       NSPasteboard.general.clearContents()
       NSPasteboard.general.setString(address, forType: .string)
@@ -48,16 +58,23 @@ import DoorplateMenu
     }
   }
 
-  private func openInTerminal(_ path: String) {
+  /// The editor shown in the menu ("Open in <name>"), nil when none is installed.
+  func editorName() -> String? {
+    EditorApps.resolved(selected: editorBundleID(), lookup: Self.lookup)?.app.name
+  }
+
+  private static func lookup(_ bundleID: String) -> URL? {
+    NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+  }
+
+  /// Hands a project folder to a terminal or editor app.
+  private func open(_ path: String, with application: URL) {
     var isDirectory: ObjCBool = false
     guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory),
       isDirectory.boolValue
     else {
       reportOpenFailure(path)
       return
-    }
-    let application = TerminalApps.resolved(selected: terminalBundleID()) {
-      NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
     }
     Task {
       do {
