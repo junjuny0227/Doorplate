@@ -60,6 +60,19 @@ final class FakeProcessSource: ProcessSource, Sendable {
   }
 
   func process(_ pid: Int32) -> ProcessRecord? { state.withLock { $0.processes[pid] } }
+
+  /// Memory data for scans; empty by default like fixture replay.
+  private let memory = FakeState((parents: [Int32: Int32](), footprints: [Int32: UInt64]()))
+  var parents: [Int32: Int32] {
+    get { memory.withLock { $0.parents } }
+    set { memory.withLock { $0.parents = newValue } }
+  }
+  var footprints: [Int32: UInt64] {
+    get { memory.withLock { $0.footprints } }
+    set { memory.withLock { $0.footprints = newValue } }
+  }
+  func parentIDs() -> [Int32: Int32] { parents }
+  func memoryFootprint(_ pid: Int32) -> UInt64? { footprints[pid] }
 }
 
 struct FakeFileProbe: FileProbe {

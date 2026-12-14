@@ -42,6 +42,9 @@ public struct ServerEntry: Sendable, Equatable, Codable {
   public var isLongRunning: Bool
   public var likelyHTTP: Bool
   public var canTerminate: Bool
+  /// Bytes used by the process and its descendants (spec 7.3); nil for containers, system rows
+  /// and unreadable processes. Missing in older fixtures; decodes as nil.
+  public var memoryBytes: UInt64?
 
   public var isAirPlay: Bool { section == .system && tool == Self.airPlayTool }
 
@@ -49,7 +52,8 @@ public struct ServerEntry: Sendable, Equatable, Codable {
     id: String, target: Target, section: Section, title: String, tool: String? = nil,
     image: String? = nil, primary: PortBinding, extras: [PortBinding] = [],
     directory: String? = nil, repositoryRoot: String? = nil, branch: String? = nil,
-    startedAt: Date? = nil, isLongRunning: Bool = false, likelyHTTP: Bool, canTerminate: Bool
+    startedAt: Date? = nil, isLongRunning: Bool = false, likelyHTTP: Bool, canTerminate: Bool,
+    memoryBytes: UInt64? = nil
   ) {
     self.id = id
     self.target = target
@@ -66,6 +70,7 @@ public struct ServerEntry: Sendable, Equatable, Codable {
     self.isLongRunning = isLongRunning
     self.likelyHTTP = likelyHTTP
     self.canTerminate = canTerminate
+    self.memoryBytes = memoryBytes
   }
 
 }
