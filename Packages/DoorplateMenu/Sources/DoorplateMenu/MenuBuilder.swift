@@ -9,10 +9,16 @@ private final class CommandBox {
 @MainActor public final class MenuBuilder: NSObject {
   private let handler: any MenuCommandHandler
   private let now: () -> Date
+  /// Name of the editor "Open in <editor>" uses, or nil when none is installed (spec 8.2).
+  private let editorName: () -> String?
 
-  public init(handler: any MenuCommandHandler, home: String, now: @escaping () -> Date) {
+  public init(
+    handler: any MenuCommandHandler, home: String, now: @escaping () -> Date,
+    editorName: @escaping () -> String? = { nil }
+  ) {
     self.handler = handler
     self.now = now
+    self.editorName = editorName
     super.init()
   }
 
@@ -196,6 +202,7 @@ private final class CommandBox {
         item(L10n.text(.subShowInFinder), id: "finder", command: .revealInFinder(key)))
       submenu.addItem(
         item(L10n.text(.subOpenInTerminal), id: "terminal", command: .openInTerminal(key)))
+      appendEditorItem(to: submenu, folder: key)
     }
     if rows.contains(where: \.canTerminate) {
       separator(submenu, id: "stop.separator")
@@ -271,6 +278,12 @@ private final class CommandBox {
     }
   }
 
+  private func appendEditorItem(to menu: NSMenu, folder: String) {
+    guard let editor = editorName() else { return }
+    menu.addItem(
+      item(L10n.format(.subOpenInEditor, editor), id: "editor", command: .openInEditor(folder)))
+  }
+
   /// A gray, unclickable line at the top of a submenu (memory, network exposure).
   private func infoLine(_ text: String, id: String) -> NSMenuItem {
     let line = item(text, id: id)
@@ -323,6 +336,8 @@ private final class CommandBox {
         item(L10n.text(.subShowInFinder), id: "finder", command: .revealInFinder(directory)))
       menu.addItem(
         item(L10n.text(.subOpenInTerminal), id: "terminal", command: .openInTerminal(directory)))
+      // Editors usually open the whole repository; the terminal stays in the package folder.
+      appendEditorItem(to: menu, folder: entry.repositoryRoot ?? directory)
     }
     if entry.likelyHTTP {
       menu.addItem(item(L10n.text(.subCopyAddress), id: "copy", command: .copy(address)))

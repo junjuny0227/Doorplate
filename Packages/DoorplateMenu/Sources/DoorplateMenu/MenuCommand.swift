@@ -19,6 +19,8 @@ public enum MenuCommand: Equatable, Sendable {
   case openInBrowser(URL)
   case revealInFinder(String)
   case openInTerminal(String)
+  /// Opens a folder in the editor chosen in Settings (spec 8.2).
+  case openInEditor(String)
   case copy(String)
   case stop(EntryRef)
   /// A group's Stop All; asks once before stopping (spec 9.8).

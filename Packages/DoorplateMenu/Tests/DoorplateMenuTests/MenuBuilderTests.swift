@@ -12,11 +12,15 @@ import Testing
 @Suite @MainActor struct MenuBuilderTests {
   private let handler = RecordingHandler()
   private let builder: MenuBuilder
+  // Items keep their builder as a weak target, so it must outlive the test's clicks.
+  private let editorBuilder: MenuBuilder
   private let menu = NSMenu()
 
   init() {
     _ = NSApplication.shared
     builder = MenuBuilder(handler: handler, home: "/Users/dev", now: { menuNow })
+    editorBuilder = MenuBuilder(
+      handler: handler, home: "/Users/dev", now: { menuNow }, editorName: { "Cursor" })
   }
 
   private func populate(_ result: ScanOutcome? = nil, state: MenuState = MenuState()) {
@@ -98,6 +102,34 @@ import Testing
   @Test func containersShowNoMemory() throws {
     populate(outcome(docker: [entry(section: .docker, memory: 1_000_000)]))
     #expect(try !submenu().items.contains { $0.identifier?.rawValue == "memory" })
+  }
+
+  private func populateWithEditor(_ result: ScanOutcome) {
+    editorBuilder.populate(menu, outcome: result, state: MenuState())
+  }
+
+  @Test func editorOpensTheRepositoryRightAfterTheTerminal() throws {
+    populateWithEditor(outcome(apps: [entry()]))
+    let items = try submenu().items
+    let terminal = try #require(items.firstIndex { $0.title == "Open in Terminal" })
+    #expect(items[terminal + 1].title == "Open in Cursor")
+    try choose(items[terminal])
+    try choose(items[terminal + 1])
+    #expect(
+      handler.commands.suffix(2) == [
+        .openInTerminal("/Users/dev/repot/apps/desktop"), .openInEditor("/Users/dev/repot"),
+      ])
+    // Without a repository the project folder opens.
+    populateWithEditor(outcome(apps: [entry(directory: "/Users/dev/tool", root: nil)]))
+    try choose(try #require(submenu().items.first { $0.title == "Open in Cursor" }))
+    #expect(handler.commands.last == .openInEditor("/Users/dev/tool"))
+  }
+
+  @Test func noEditorItemWithoutAnEditorOrForContainers() throws {
+    populate(outcome(apps: [entry()]))
+    #expect(try !submenu().items.contains { $0.identifier?.rawValue == "editor" })
+    populateWithEditor(outcome(docker: [entry(section: .docker)]))
+    #expect(try !submenu().items.contains { $0.identifier?.rawValue == "editor" })
   }
 
   @Test func stopItemShowsPIDInRed() throws {
@@ -265,6 +297,22 @@ import Testing
     #expect(items.prefix(3).map(\.title) == ["Memory 1.3 GB", "", "Show in Finder"])
     populate(outcome(apps: [row(3000, nil), row(3001, nil)]))
     #expect(try self.row("group:" + root).submenu?.items.first?.title == "Show in Finder")
+  }
+
+  @Test func appGroupsOpenTheirFolderInTheEditor() throws {
+    let root = "/Users/dev/acme"
+    populateWithEditor(
+      outcome(apps: [
+        entry(port: 3000, id: "pid:1", pid: 1, directory: root + "/a", root: root),
+        entry(port: 3001, id: "pid:2", pid: 2, directory: root + "/b", root: root),
+      ]))
+    let items = try #require(try row("group:" + root).submenu).items
+    #expect(
+      items.map(\.title) == [
+        "Show in Finder", "Open in Terminal", "Open in Cursor", "", "Stop All (2)",
+      ])
+    try choose(items[2])
+    #expect(handler.commands.last == .openInEditor(root))
   }
 
   @Test func unstoppableGroupsHaveNoStopItem() throws {
