@@ -45,6 +45,8 @@ open the menu and read `5173  @acme/web  vite`.
   project) sit under one header with **Stop All**, which asks once before stopping them.
 - **Shows what a server costs.** Each server's submenu shows its memory, child processes
   included (`Memory 412 MB`), and a group shows its total.
+- **Opens the code.** **Open in VS Code** (or Cursor, Zed, a JetBrains IDE: your pick in
+  Settings) opens the server's repository from its submenu.
 - **Stays live.** The list updates while the menu is open, and servers running for a
   long time are marked in orange (`· 3d`).
 - **Updates itself** with signed updates (Sparkle).
