@@ -1,6 +1,7 @@
 import Foundation
 
-public struct TerminalApp: Equatable, Sendable {
+/// An app Doorplate can hand a folder to (a terminal or an editor), found by bundle ID.
+public struct KnownApp: Equatable, Sendable {
   public var bundleID: String
   public var name: String
 
@@ -11,16 +12,16 @@ public struct TerminalApp: Equatable, Sendable {
 }
 
 public enum TerminalApps {
-  public static let known: [TerminalApp] = [
-    TerminalApp(bundleID: "com.apple.Terminal", name: "Terminal"),
-    TerminalApp(bundleID: "com.googlecode.iterm2", name: "iTerm"),
-    TerminalApp(bundleID: "com.mitchellh.ghostty", name: "Ghostty"),
-    TerminalApp(bundleID: "dev.warp.Warp-Stable", name: "Warp"),
-    TerminalApp(bundleID: "com.github.wez.wezterm", name: "WezTerm"),
-    TerminalApp(bundleID: "net.kovidgoyal.kitty", name: "kitty"),
+  public static let known: [KnownApp] = [
+    KnownApp(bundleID: "com.apple.Terminal", name: "Terminal"),
+    KnownApp(bundleID: "com.googlecode.iterm2", name: "iTerm"),
+    KnownApp(bundleID: "com.mitchellh.ghostty", name: "Ghostty"),
+    KnownApp(bundleID: "dev.warp.Warp-Stable", name: "Warp"),
+    KnownApp(bundleID: "com.github.wez.wezterm", name: "WezTerm"),
+    KnownApp(bundleID: "net.kovidgoyal.kitty", name: "kitty"),
   ]
 
-  public static func installed(lookup: (String) -> URL?) -> [TerminalApp] {
+  public static func installed(lookup: (String) -> URL?) -> [KnownApp] {
     known.filter { $0.bundleID == "com.apple.Terminal" || lookup($0.bundleID) != nil }
   }
 

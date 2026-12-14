@@ -6,7 +6,7 @@ import SwiftUI
   @ObservedObject var settings: SettingsStore
   @ObservedObject var loginItem: LoginItem
   let onChange: () -> Void
-  @State private var terminals: [TerminalApp] = []
+  @State private var terminals: [KnownApp] = []
 
   var body: some View {
     Form {
