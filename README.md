@@ -43,6 +43,8 @@ open the menu and read `5173  @acme/web  vite`.
   stop. Containers stop through the Docker API; Docker itself is never stopped.
 - **Groups a project's servers.** Two or more servers of one repository (or Compose
   project) sit under one header with **Stop All**, which asks once before stopping them.
+- **Shows what a server costs.** Each server's submenu shows its memory, child processes
+  included (`Memory 412 MB`), and a group shows its total.
 - **Stays live.** The list updates while the menu is open, and servers running for a
   long time are marked in orange (`· 3d`).
 - **Updates itself** with signed updates (Sparkle).
