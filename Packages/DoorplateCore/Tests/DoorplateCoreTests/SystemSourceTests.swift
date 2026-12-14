@@ -68,6 +68,26 @@ struct SystemSourceTests {
     #expect(own.socketID == inherited.socketID)
   }
 
+  @Test func readsParentsAndMemoryOfOwnProcesses() throws {
+    var child: pid_t = 0
+    let argv = [strdup("/bin/sleep"), strdup("5"), nil]
+    defer { for pointer in argv { free(pointer) } }
+    let status = argv.withUnsafeBufferPointer {
+      posix_spawn(&child, "/bin/sleep", nil, nil, $0.baseAddress!, nil)
+    }
+    try #require(status == 0)
+    defer {
+      _ = kill(child, SIGKILL)
+      var exit: Int32 = 0
+      _ = waitpid(child, &exit, 0)
+    }
+    let source = LibprocProcessSource()
+    #expect(source.parentIDs()[child] == getpid())
+    #expect((source.memoryFootprint(getpid()) ?? 0) > 0)
+    #expect((source.memoryFootprint(child) ?? 0) > 0)
+    #expect(source.memoryFootprint(-1) == nil)
+  }
+
   @Test func findsOwnLoopbackListener() throws {
     let (fd, port) = try listener(ipv6: false)
     defer { close(fd) }

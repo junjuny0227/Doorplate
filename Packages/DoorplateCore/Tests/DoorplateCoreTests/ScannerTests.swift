@@ -42,6 +42,30 @@ import Testing
     #expect(recovered.snapshot.scannedAt == failedAt)
   }
 
+  @Test func processRowsCarryTheirMemoryWithoutCountingAnotherRow() async throws {
+    // 101 (port 3000) ─ 102 (helper) ─ 103 (port 4000) ─ 104 (worker); 105 is a macOS service.
+    let source = FakeProcessSource(
+      listeners: [
+        Listener(pid: 101, port: 3000, address: "::1"),
+        Listener(pid: 103, port: 4000, address: "::1"),
+        Listener(pid: 105, port: 5000, address: "::1"),
+      ],
+      processes: [
+        ProcessRecord(pid: 101, name: "node", startedAt: now, uid: 501),
+        ProcessRecord(pid: 103, name: "node", parentPID: 102, startedAt: now, uid: 501),
+        ProcessRecord(
+          pid: 105, name: "rapportd", executablePath: "/usr/libexec/rapportd", startedAt: now,
+          uid: 501),
+      ])
+    source.parents = [102: 101, 103: 102, 104: 103]
+    source.footprints = [101: 300, 102: 20, 103: 100, 104: 7, 105: 50]
+    let scanner = makeScanner(processes: source)
+    let result = try #require(await scanner.scan(settings: SnapshotSettings(showSystemPorts: true)))
+    let rows = result.snapshot.apps + result.snapshot.system
+    let memory = rows.map { "\($0.primary.port)=\($0.memoryBytes.map(String.init) ?? "nil")" }
+    #expect(memory.sorted() == ["3000=320", "4000=107", "5000=nil"])
+  }
+
   @Test func firstFailureGivesEmptySnapshot() async throws {
     let source = FakeProcessSource(failing: true)
     let scanner = makeScanner(processes: source)

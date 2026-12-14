@@ -57,3 +57,4 @@
 "alert.confirmStopAll" = "%@의 서버 %d개를 종료할까요?";
 "alert.stop" = "종료";
 "alert.cancel" = "취소";
+"sub.memory" = "메모리 %@";

@@ -81,11 +81,34 @@ public actor Scanner {
       resolved = await projects.prepare(directories: projectDirectories)
     }
     let classifier = Classifier(resolver: resolved, currentUID: currentUID)
-    let entries = classifier.classify(
-      listeners: listeners, processes: records, containers: containers)
+    let entries = Self.addingMemory(
+      to: classifier.classify(listeners: listeners, processes: records, containers: containers),
+      from: processes)
     let snapshot = SnapshotBuilder.build(
       entries, dockerStatus: dockerStatus, settings: settings, now: now())
     previousSnapshot = snapshot
     return ScanOutcome(snapshot: snapshot, failedAt: nil)
+  }
+
+  /// Fills `memoryBytes` for process rows outside the system section (spec 7.3). Every process
+  /// row bounds the others' descendants, so no process is counted on two rows.
+  static func addingMemory(to entries: [ServerEntry], from source: any ProcessSource)
+    -> [ServerEntry]
+  {
+    func pid(_ entry: ServerEntry) -> Int32? {
+      if case .process(let pid, _) = entry.target { return pid }
+      return nil
+    }
+    let boundaries = Set(entries.compactMap(pid))
+    let roots = Set(entries.filter { $0.section != .system }.compactMap(pid))
+    guard !roots.isEmpty else { return entries }
+    let totals = MemoryTotals.compute(
+      roots: roots, boundaries: boundaries, parents: source.parentIDs(),
+      footprint: source.memoryFootprint)
+    return entries.map { entry in
+      var entry = entry
+      if entry.section != .system, let pid = pid(entry) { entry.memoryBytes = totals[pid] }
+      return entry
+    }
   }
 }

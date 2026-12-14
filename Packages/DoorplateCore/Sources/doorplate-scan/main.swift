@@ -17,6 +17,8 @@ private final class DiagnosticProcessSource: ProcessSource, @unchecked Sendable 
   }
 
   func process(_ pid: Int32) -> ProcessRecord? { source.process(pid) }
+  func parentIDs() -> [Int32: Int32] { source.parentIDs() }
+  func memoryFootprint(_ pid: Int32) -> UInt64? { source.memoryFootprint(pid) }
 }
 
 private func processCount() throws -> Int {

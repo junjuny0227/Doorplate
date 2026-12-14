@@ -181,6 +181,13 @@ private final class CommandBox {
     let command = MenuCommand.stopAll(stoppable.map(ref), name: name)
     let submenu = NSMenu()
     submenu.autoenablesItems = false
+    // Rows count disjoint processes (spec 7.3), so the group's memory is their sum.
+    let measured = rows.compactMap(\.memoryBytes)
+    if !docker, !measured.isEmpty {
+      submenu.addItem(
+        infoLine(L10n.format(.subMemory, MemoryText.format(measured.reduce(0, +))), id: "memory"))
+      separator(submenu, id: "info.separator")
+    }
     if docker {
       submenu.addItem(
         item(L10n.text(.subShowComposeFolder), id: "compose", command: .revealInFinder(key)))
@@ -264,6 +271,17 @@ private final class CommandBox {
     }
   }
 
+  /// A gray, unclickable line at the top of a submenu (memory, network exposure).
+  private func infoLine(_ text: String, id: String) -> NSMenuItem {
+    let line = item(text, id: id)
+    line.attributedTitle = NSAttributedString(
+      string: text,
+      attributes: [
+        .foregroundColor: NSColor.secondaryLabelColor, .font: NSFont.menuFont(ofSize: 0),
+      ])
+    return line
+  }
+
   private func submenu(_ entry: ServerEntry, stopping: Bool, dockerUnavailable: Bool) -> NSMenu {
     let menu = NSMenu()
     menu.autoenablesItems = false
@@ -279,15 +297,16 @@ private final class CommandBox {
       return menu
     }
     let docker = entry.section == .docker
+    var info: [NSMenuItem] = []
+    if !docker, let bytes = entry.memoryBytes {
+      info.append(infoLine(L10n.format(.subMemory, MemoryText.format(bytes)), id: "memory"))
+    }
     if !docker && entry.primary.exposure == .network {
-      let network = item(L10n.text(.exposureNetwork), id: "network")
-      network.attributedTitle = NSAttributedString(
-        string: network.title,
-        attributes: [
-          .foregroundColor: NSColor.secondaryLabelColor, .font: NSFont.menuFont(ofSize: 0),
-        ])
-      menu.addItem(network)
-      separator(menu, id: "network.separator")
+      info.append(infoLine(L10n.text(.exposureNetwork), id: "network"))
+    }
+    if !info.isEmpty {
+      info.forEach(menu.addItem)
+      separator(menu, id: "info.separator")
     }
     let address = "localhost:\(entry.primary.port)"
     if entry.likelyHTTP {
