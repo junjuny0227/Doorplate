@@ -11,6 +11,8 @@ private final class CommandBox {
   private let now: () -> Date
   /// Name of the editor "Open in <editor>" uses, or nil when none is installed (spec 8.2).
   private let editorName: () -> String?
+  /// Looked up once per build: resolving the editor asks Launch Services for each known app.
+  private var currentEditor: String?
 
   public init(
     handler: any MenuCommandHandler, home: String, now: @escaping () -> Date,
@@ -86,6 +88,7 @@ private final class CommandBox {
   }
 
   private func makeMenu(outcome: ScanOutcome?, state: MenuState) -> NSMenu {
+    currentEditor = editorName()
     let menu = NSMenu()
     menu.autoenablesItems = false
     let snapshot = outcome?.snapshot ?? .empty(at: now())
@@ -279,7 +282,7 @@ private final class CommandBox {
   }
 
   private func appendEditorItem(to menu: NSMenu, folder: String) {
-    guard let editor = editorName() else { return }
+    guard let editor = currentEditor else { return }
     menu.addItem(
       item(L10n.format(.subOpenInEditor, editor), id: "editor", command: .openInEditor(folder)))
   }
