@@ -7,6 +7,7 @@ import SwiftUI
   @ObservedObject var loginItem: LoginItem
   let onChange: () -> Void
   @State private var terminals: [KnownApp] = []
+  @State private var editors: [KnownApp] = []
 
   var body: some View {
     Form {
@@ -41,6 +42,18 @@ import SwiftUI
           Text(verbatim: app.name).tag(app.bundleID)
         }
       }
+      if editors.isEmpty {
+        LabeledContent(L10n.text(.settingsEditor)) {
+          Text(L10n.text(.settingsEditorNone)).foregroundStyle(.secondary)
+        }
+      } else {
+        Picker(L10n.text(.settingsEditor), selection: editorSelection) {
+          Text(L10n.text(.settingsEditorAutomatic)).tag(EditorApps.automatic)
+          ForEach(editors, id: \.bundleID) { app in
+            Text(verbatim: app.name).tag(app.bundleID)
+          }
+        }
+      }
       Toggle(L10n.text(.settingsAutoUpdate), isOn: $settings.checkForUpdates)
     }
     .formStyle(.grouped)
@@ -57,6 +70,7 @@ import SwiftUI
     .onChange(of: settings.showSystemPorts) { onChange() }
     .onChange(of: settings.showGitBranch) { onChange() }
     .onChange(of: settings.terminalBundleID) { onChange() }
+    .onChange(of: settings.editorBundleID) { onChange() }
     .onChange(of: settings.checkForUpdates) { onChange() }
   }
 
@@ -69,9 +83,22 @@ import SwiftUI
       set: { settings.terminalBundleID = $0 })
   }
 
+  /// A removed editor shows as automatic, which is also what the menu uses then.
+  private var editorSelection: Binding<String> {
+    Binding(
+      get: {
+        editors.contains { $0.bundleID == settings.editorBundleID }
+          ? settings.editorBundleID : EditorApps.automatic
+      },
+      set: { settings.editorBundleID = $0 })
+  }
+
   private func refreshSystemState() {
     loginItem.refresh()
     terminals = TerminalApps.installed {
+      NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
+    }
+    editors = EditorApps.installed {
       NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0)
     }
   }

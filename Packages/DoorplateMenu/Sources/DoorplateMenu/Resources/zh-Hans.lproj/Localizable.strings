@@ -58,3 +58,7 @@
 "alert.stop" = "退出";
 "alert.cancel" = "取消";
 "sub.memory" = "内存 %@";
+"sub.openInEditor" = "在 %@ 中打开";
+"settings.editor" = "编辑器";
+"settings.editorAutomatic" = "自动";
+"settings.editorNone" = "未安装支持的编辑器。";

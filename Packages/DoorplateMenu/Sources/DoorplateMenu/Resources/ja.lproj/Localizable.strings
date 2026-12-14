@@ -58,3 +58,7 @@
 "alert.stop" = "終了";
 "alert.cancel" = "キャンセル";
 "sub.memory" = "メモリ %@";
+"sub.openInEditor" = "%@ で開く";
+"settings.editor" = "エディタ";
+"settings.editorAutomatic" = "自動";
+"settings.editorNone" = "対応するエディタがインストールされていません。";
