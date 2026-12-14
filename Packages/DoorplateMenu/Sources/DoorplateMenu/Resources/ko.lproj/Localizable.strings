@@ -58,3 +58,7 @@
 "alert.stop" = "종료";
 "alert.cancel" = "취소";
 "sub.memory" = "메모리 %@";
+"sub.openInEditor" = "%@에서 열기";
+"settings.editor" = "에디터";
+"settings.editorAutomatic" = "자동";
+"settings.editorNone" = "지원하는 에디터가 설치되어 있지 않습니다.";

@@ -32,6 +32,7 @@ public enum L10n {
     case subShowInFinder = "sub.showInFinder"
     case subShowComposeFolder = "sub.showComposeFolder"
     case subOpenInTerminal = "sub.openInTerminal"
+    case subOpenInEditor = "sub.openInEditor"
     case subCopyAddress = "sub.copyAddress"
     case subStopWithPID = "sub.stopWithPID"
     case subStopContainer = "sub.stopContainer"
@@ -69,6 +70,9 @@ public enum L10n {
     case settingsShowSystemPortsHint = "settings.showSystemPortsHint"
     case settingsShowGitBranch = "settings.showGitBranch"
     case settingsTerminal = "settings.terminal"
+    case settingsEditor = "settings.editor"
+    case settingsEditorAutomatic = "settings.editorAutomatic"
+    case settingsEditorNone = "settings.editorNone"
     case settingsAutoUpdate = "settings.autoUpdate"
     case settingsLoginRequiresApproval = "settings.loginRequiresApproval"
   }

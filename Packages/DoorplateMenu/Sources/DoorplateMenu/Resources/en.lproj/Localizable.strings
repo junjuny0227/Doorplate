@@ -58,3 +58,7 @@
 "alert.stop" = "Stop";
 "alert.cancel" = "Cancel";
 "sub.memory" = "Memory %@";
+"sub.openInEditor" = "Open in %@";
+"settings.editor" = "Editor";
+"settings.editorAutomatic" = "Automatic";
+"settings.editorNone" = "No supported editor is installed.";

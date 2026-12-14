@@ -20,6 +20,7 @@ struct SettingsStoreTests {
     #expect(store.showGitBranch)
     #expect(store.snapshotSettings.showGitBranch)
     #expect(store.terminalBundleID == "com.apple.Terminal")
+    #expect(store.editorBundleID == EditorApps.automatic)
     #expect(store.checkForUpdates == true)
     #expect(store.snapshotSettings.longRunningThreshold == 86_400)
   }
@@ -33,6 +34,7 @@ struct SettingsStoreTests {
     first.showSystemPorts = true
     first.showGitBranch = false
     first.terminalBundleID = "com.googlecode.iterm2"
+    first.editorBundleID = "dev.zed.Zed"
     first.checkForUpdates = false
     let second = SettingsStore(defaults: defaults)
     #expect(second.longRunningHours == 48)
@@ -45,6 +47,7 @@ struct SettingsStoreTests {
     second.showSystemPorts = false
     #expect(!SettingsStore(defaults: defaults).showSystemPorts)
     #expect(second.terminalBundleID == "com.googlecode.iterm2")
+    #expect(second.editorBundleID == "dev.zed.Zed")
     #expect(second.checkForUpdates == false)
   }
 
