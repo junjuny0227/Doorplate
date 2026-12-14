@@ -57,3 +57,4 @@
 "alert.confirmStopAll" = "%@ のサーバ %d 個を終了しますか？";
 "alert.stop" = "終了";
 "alert.cancel" = "キャンセル";
+"sub.memory" = "メモリ %@";

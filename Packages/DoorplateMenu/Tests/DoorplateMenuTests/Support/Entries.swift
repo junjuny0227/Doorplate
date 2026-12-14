@@ -9,7 +9,8 @@ func entry(
   startedAt: Date = menuNow.addingTimeInterval(-2400), isLongRunning: Bool = false,
   exposure: Exposure = .loopback, directory: String? = "/Users/dev/repot/apps/desktop",
   root: String? = "/Users/dev/repot", extras: [PortBinding] = [],
-  likelyHTTP: Bool = true, canTerminate: Bool = true, branch: String? = nil
+  likelyHTTP: Bool = true, canTerminate: Bool = true, branch: String? = nil,
+  memory: UInt64? = nil
 ) -> ServerEntry {
   ServerEntry(
     id: id,
@@ -17,7 +18,8 @@ func entry(
     section: section, title: title, tool: tool, primary: .init(port: port, exposure: exposure),
     extras: extras, directory: directory, repositoryRoot: root, branch: branch,
     startedAt: startedAt,
-    isLongRunning: isLongRunning, likelyHTTP: likelyHTTP, canTerminate: canTerminate)
+    isLongRunning: isLongRunning, likelyHTTP: likelyHTTP, canTerminate: canTerminate,
+    memoryBytes: memory)
 }
 
 func outcome(

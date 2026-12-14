@@ -83,6 +83,23 @@ import Testing
     #expect(try submenu().items.first?.title == "Open in Browser\tlocalhost:5173")
     #expect(try !submenu().items.contains { $0.title == "Open to network" })
   }
+  @Test func memoryIsTheFirstGrayLine() throws {
+    populate(outcome(apps: [entry(exposure: .network, memory: 432_013_312)]))
+    let items = try submenu().items
+    #expect(items.prefix(3).map(\.title) == ["Memory 412 MB", "Open to network", ""])
+    #expect(!items[0].isEnabled && items[2].isSeparatorItem)
+    #expect(
+      items[0].attributedTitle?.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor
+        == .secondaryLabelColor)
+    populate(outcome(apps: [entry(memory: 1_395_864_371)]))
+    #expect(try submenu().items.prefix(2).map(\.title) == ["Memory 1.3 GB", ""])
+  }
+
+  @Test func containersShowNoMemory() throws {
+    populate(outcome(docker: [entry(section: .docker, memory: 1_000_000)]))
+    #expect(try !submenu().items.contains { $0.identifier?.rawValue == "memory" })
+  }
+
   @Test func stopItemShowsPIDInRed() throws {
     populate(outcome(apps: [entry()]))
     let stop = try #require(submenu().items.last)
@@ -234,6 +251,20 @@ import Testing
     let stop = try #require(try row("group:/Users/dev/acme").submenu?.items.last)
     #expect(stop.title == "Stop All (0)" && !stop.isEnabled && stop.attributedTitle == nil)
     #expect(menu.items[menu.index(of: try row("group:/Users/dev/acme")) + 1].isAlternate == false)
+  }
+
+  @Test func groupHeaderShowsTheMemoryTotal() throws {
+    let root = "/Users/dev/acme"
+    func row(_ port: UInt16, _ memory: UInt64?) -> ServerEntry {
+      entry(
+        port: port, title: "\(port)", id: "pid:\(port)", pid: Int32(port),
+        directory: root + "/\(port)", root: root, memory: memory)
+    }
+    populate(outcome(apps: [row(3000, 1_000_000_000), row(3001, 395_864_371), row(3002, nil)]))
+    let items = try #require(try self.row("group:" + root).submenu).items
+    #expect(items.prefix(3).map(\.title) == ["Memory 1.3 GB", "", "Show in Finder"])
+    populate(outcome(apps: [row(3000, nil), row(3001, nil)]))
+    #expect(try self.row("group:" + root).submenu?.items.first?.title == "Show in Finder")
   }
 
   @Test func unstoppableGroupsHaveNoStopItem() throws {

@@ -57,3 +57,4 @@
 "alert.confirmStopAll" = "Stop all servers in %@ (%d)?";
 "alert.stop" = "Stop";
 "alert.cancel" = "Cancel";
+"sub.memory" = "Memory %@";

@@ -27,6 +27,7 @@ public enum L10n {
     case rowStopGroup = "row.stopGroup"
     case groupCount = "group.count"
     case groupStopAll = "group.stopAll"
+    case subMemory = "sub.memory"
     case subOpenInBrowser = "sub.openInBrowser"
     case subShowInFinder = "sub.showInFinder"
     case subShowComposeFolder = "sub.showComposeFolder"
