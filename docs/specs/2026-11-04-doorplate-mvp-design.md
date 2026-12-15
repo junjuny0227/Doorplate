@@ -81,7 +81,7 @@ pid 재확인과 단계적 종료(SIGTERM → 확인 후 SIGKILL)는 Berth와 ma
 3. 프로젝트 이름 추론(7.5절)과 도구 판별(7.5절 규칙 표). Node, JVM, Rust, Python, Ruby를 지원한다.
 4. 보조 포트 역할 표시(디버거, LiveReload, Node inspector).
 5. Docker 컨테이너를 Compose 프로젝트·서비스 이름으로 표시하고 API로 정지.
-6. 개발 도구 포트(Gradle 데몬, Kotlin 데몬, IDE)와 다른 앱 포트는 기본 숨김. 설정에서 보이게 할 수 있다.
+6. 개발 도구 포트(Gradle 데몬, Kotlin 데몬, IDE, 코딩 에이전트(계획 10))와 다른 앱 포트는 기본 숨김. 설정에서 보이게 할 수 있다.
 7. macOS AirPlay 수신(5000, 7000)과 macOS 서비스 포트는 기본 숨김. "시스템 포트 표시"를 켜면 시스템 구역에 표시하고, AirPlay에는 끄는 방법을 안내.
 8. 동작: 브라우저에서 열기, Finder에서 보기, 터미널에서 열기, 에디터에서 열기(계획 9), 주소 복사, 종료.
 9. 오래 켜진 서버 표시(기본 24시간).
@@ -246,6 +246,8 @@ pid마다 이름, 실행 파일 경로, argv, cwd, 부모 pid, 부모의 argv, �
 | 단서 | 분류 | 도구 표시 |
 |---|---|---|
 | 컨테이너 런타임: `Docker`·`OrbStack`·`Rancher Desktop`·`Podman Desktop` 앱 안의 실행 파일, 또는 `limactl`·`vfkit`·`qemu-system-*`·`gvproxy`·`krunkit` | 다른 앱(숨김, 종료 불가) | 런타임 이름 |
+| 코딩 에이전트 CLI: 실행 파일 이름(node·bun·python이면 스크립트 이름)이 `claude`·`codex`·`gemini`·`opencode`·`cursor-agent`. `.app` 안은 제외 | 개발 도구(숨김), 제목은 제품 이름(`Claude Code`, `Codex`, `Gemini CLI`, `OpenCode`, `Cursor CLI`) | 제품 이름 |
+| 에이전트 폴더(`~/.claude`·`~/.codex`·`~/.gemini`·`~/.hermes`) 안의 실행 파일이나 스크립트(상대 경로는 cwd 기준). cwd만 그 안인 경우와 `.app` 안은 제외 | 개발 도구(숨김), 제목은 프로젝트 이름 | 에이전트 이름 |
 | node + argv에 `vite`·`next`·`nuxt`·`astro`·`remix`·`webpack` | 앱 | 해당 이름 |
 | java + 메인 클래스 `GradleDaemon`·`KotlinCompileDaemon` | 개발 도구(숨김) | `gradle daemon` 등 |
 | java + 부모가 Gradle 데몬 | 앱 | `gradle` |
