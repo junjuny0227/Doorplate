@@ -49,6 +49,8 @@ open the menu and read `5173  @acme/web  vite`.
   Settings) opens the server's repository from its submenu.
 - **Works with coding agents.** Claude Code and Codex can ask Doorplate which project
   owns a port, get a free port, and stop the servers they started (never yours) over MCP.
+- **Cleans up after agents.** Servers a coding agent left running after its session ended
+  get their own section with one Clean Up item; each submenu says which agent started it.
 - **Stays live.** The list updates while the menu is open, and servers running for a
   long time are marked in orange (`· 3d`).
 - **Updates itself** with signed updates (Sparkle).
