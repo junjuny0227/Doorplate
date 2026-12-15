@@ -92,6 +92,7 @@ pid 재확인과 단계적 종료(SIGTERM → 확인 후 SIGKILL)는 Berth와 ma
 14. 같은 프로젝트의 서버 두 개 이상을 한 묶음으로 보여 주고 한 번에 종료(8.3절, 계획 7).
 15. 서버와 묶음의 메모리를 하위 메뉴에 표시(7.3절, 8.2절, 계획 8). CPU는 넣지 않는다.
 16. 서버와 앱 묶음을 에디터에서 열기(8.2절, 11절, 계획 9).
+17. 코딩 에이전트용 MCP 서버(6.5절, 계획 11): 서버 목록, 빈 포트, 에이전트가 띄운 서버 종료.
 
 ### MVP에서 뺀다
 
@@ -103,7 +104,7 @@ pid 재확인과 단계적 종료(SIGTERM → 확인 후 SIGKILL)는 Berth와 ma
 
 ## 5. 원칙
 
-- **로컬 전용**: 네트워크는 업데이트 확인뿐이다. 포트·프로세스·경로 정보를 밖으로 보내지 않는다. 사용 통계를 수집하지 않는다.
+- **로컬 전용**: 네트워크는 업데이트 확인뿐이다. 에이전트용 MCP 서버는 표준 입출력(stdio)으로만 말하고 포트를 열지 않는다. 포트·프로세스·경로 정보를 밖으로 보내지 않는다. 사용 통계를 수집하지 않는다.
 - **사용자가 고를 때만 종료한다.** 자동 종료나 일괄 정리는 없다.
 - **Docker 런타임 프로세스(Docker Desktop, OrbStack, Colima 등)를 직접 종료하지 않는다.** 모든 컨테이너가 내려가기 때문이다. 컨테이너는 Docker API로만 정지한다. 런타임 프로세스와 macOS 서비스(`/System/`·`/usr/libexec/`·`/usr/sbin/` 아래 실행 파일)는 설정으로 보이게 해도 종료 항목을 두지 않는다. 그 밖의 "다른 앱"(Spotify, Discord 등 `.app` 안의 실행 파일)은 보이게 하면 서버와 같이 종료할 수 있다(⌥ 대체 항목, 하위 메뉴의 종료). 다른 사용자의 프로세스는 관리자 권한이 필요하므로 여전히 종료할 수 없다.
 - **관리자 권한을 쓰지 않는다.** 권한이 필요한 helper나 `sudo`가 없다.
@@ -194,6 +195,21 @@ docs/specs, docs/plans
 - XcodeGen: `.pbxproj`를 사람과 AI가 직접 고치지 않게 하고 병합 충돌을 피한다.
 - 외부 의존성은 Sparkle 하나. Docker 소켓 통신은 POSIX unix 소켓으로 직접 구현한다. Network 프레임워크는 연결 거부를 실패가 아닌 대기 상태로 다뤄서, "Docker 꺼짐"과 "응답 없음"을 구분하기 어렵다.
 - 테스트는 Swift Testing(`import Testing`). 포맷 검사는 Swift 툴체인에 포함된 `swift format`.
+
+### 6.5 에이전트 연결 (MCP, 계획 11)
+
+앱 번들의 `Contents/MacOS/doorplate-mcp`는 코딩 에이전트가 자식 프로세스로 띄우는 MCP 서버다. 줄 단위 JSON-RPC 2.0을 표준 입출력으로 주고받고, 표준 출력에는 응답만 쓴다. 메뉴 막대 앱과 따로 돌며 Core(`Scanner`, `Terminator`)를 그대로 쓴다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `list_servers` | 열린 포트와 프로젝트·도구·폴더·브랜치·PID·메모리·주소. 기본은 앱 서버와 컨테이너, `include_hidden`이면 숨김 행도. 행마다 `startedByYou` |
+| `find_free_port` | 지금 열린 포트(프로세스와 컨테이너 게시 포트)를 피해 `preferred`(기본 3000)부터 위로 빈 포트를 찾는다. 포트를 열거나 접속해 보지 않는다 |
+| `stop_server` | 포트로 찾은 서버를 메뉴와 같은 경로(시작 시각 확인, SIGTERM, 10초)로 끈다. `force`면 SIGKILL |
+
+- `stop_server`는 서버 프로세스가 호출한 에이전트의 자손일 때만 끈다. 에이전트는 `doorplate-mcp`의 조상 중 가장 가까운 코딩 에이전트(7.5절 규칙), 없으면 직접 부모다. 사용자가 띄운 서버는 거절하고 사용자에게 물어보라고 답한다.
+- 컨테이너는 목록에만 나오고 끄지 않는다. 어느 에이전트가 띄웠는지 알 수 없다.
+- `initialize`의 `instructions`에 사용법을 적는다: 서버를 띄우기 전에 `list_servers`, 빈 포트는 `find_free_port`, 끄기는 `lsof`·`kill` 대신 `stop_server`.
+- 등록: `claude mcp add --scope user doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp`, `codex mcp add doorplate -- …`. 설정 창에 명령과 복사 버튼을 둔다. Homebrew cask는 `doorplate-mcp`를 PATH에 링크한다.
 
 ## 7. 데이터 흐름
 
