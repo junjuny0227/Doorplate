@@ -128,6 +128,10 @@ public struct ServerTools: Sendable {
     if let directory = entry.directory { row["directory"] = directory }
     if let branch = entry.branch { row["branch"] = branch }
     if let memory = entry.memoryBytes { row["memoryMB"] = Int(memory / 1_048_576) }
+    if let launch = entry.launchedBy {
+      row["startedBy"] = launch.agent
+      row["leftover"] = launch.isLeftover
+    }
     if let started = entry.startedAt {
       row["startedAt"] = ISO8601DateFormatter().string(from: started)
     }

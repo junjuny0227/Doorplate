@@ -8,7 +8,9 @@ public struct MCPServer: Sendable {
     Doorplate knows which project owns each local TCP port on this Mac. Before starting a dev \
     server, call list_servers to see what is already running, and find_free_port instead of \
     guessing a port. To stop a server, call stop_server instead of lsof or kill: it stops only \
-    servers you started, and tells you when a server belongs to the user.
+    servers you started, and tells you when a server belongs to the user. Servers marked \
+    leftover were started by a coding agent session that has ended; mention them to the user, \
+    who can clean them up from the Doorplate menu.
     """
 
   private let tools: ServerTools
@@ -99,7 +101,9 @@ public struct MCPServer: Sendable {
         "title": "List local servers",
         "description":
           "List the TCP ports open on this Mac with the project, tool, folder, git branch, PID, "
-          + "memory and URL of each. startedByYou tells which servers you may stop. Call this "
+          + "memory and URL of each. startedByYou tells which servers you may stop; startedBy "
+          + "names the coding agent that started a server, and leftover means that agent has "
+          + "ended. Call this "
           + "before starting a dev server.",
         "inputSchema": [
           "type": "object",
