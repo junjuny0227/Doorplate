@@ -3,8 +3,8 @@ import DoorplateCore
 @MainActor public protocol StopPrompter: AnyObject {
   /// Returns true to force stop, or false to send SIGTERM again and wait another grace period.
   func askToForceStop(title: String) async -> Bool
-  /// Asks once before a group's Stop All (spec 9.8). `servers` lists the rows to stop.
-  func confirmStopAll(name: String, servers: [String]) async -> Bool
+  /// Asks once before stopping several servers (spec 9.8, 9.9). `servers` lists the rows.
+  func confirmStopAll(message: String, servers: [String]) async -> Bool
   func report(_ message: String)
   func signalAlreadyGone()
 }
@@ -26,9 +26,19 @@ import DoorplateCore
   /// Stops a group's rows after one confirmation. Rows already stopping are skipped, and the
   /// rest start together so their grace periods overlap instead of adding up.
   public func stopAll(_ refs: [EntryRef], name: String) async {
+    await stopTogether(refs) { L10n.format(.alertConfirmStopAll, name, $0) }
+  }
+
+  /// Cleans up servers left by ended coding agent sessions (spec 8.4), with the same prompt.
+  public func stopLeftovers(_ refs: [EntryRef]) async {
+    await stopTogether(refs) { L10n.format(.alertConfirmStopLeftovers, $0) }
+  }
+
+  private func stopTogether(_ refs: [EntryRef], message: (Int) -> String) async {
     let pending = refs.filter { !stopping.contains($0.id) }
     guard !pending.isEmpty,
-      await prompter.confirmStopAll(name: name, servers: pending.map { "\($0.port)  \($0.title)" })
+      await prompter.confirmStopAll(
+        message: message(pending.count), servers: pending.map { "\($0.port)  \($0.title)" })
     else { return }
     await withTaskGroup(of: Void.self) { group in
       for ref in pending { group.addTask { await self.stop(ref) } }

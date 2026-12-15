@@ -55,6 +55,8 @@ import DoorplateMenu
       Task { await coordinator.stop(ref) }
     case .stopAll(let refs, let name):
       Task { await coordinator.stopAll(refs, name: name) }
+    case .stopLeftovers(let refs):
+      Task { await coordinator.stopLeftovers(refs) }
     }
   }
 

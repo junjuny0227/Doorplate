@@ -88,6 +88,23 @@ private func decode(_ result: ToolResult) throws -> [String: Any] {
   #expect(all.last?["kind"] as? String == "developerTool")
 }
 
+@Test func listNamesTheAgentAndLeftovers() async throws {
+  var leftover = server(4000, pid: 80, title: "old")
+  leftover.launchedBy = AgentLaunch(agent: "Codex", agentRunning: false)
+  var owned = server(3000, pid: 60, title: "api")
+  owned.launchedBy = AgentLaunch(agent: "Claude Code", agentRunning: true)
+  let tools = ServerTools(
+    environment: FakeEnvironment(
+      snapshot: snapshot(apps: [owned, leftover, server(5173, pid: 70, title: "admin")]),
+      parents: lineage, records: agentRecords))
+  let servers = try #require(
+    try decode(await tools.listServers(includeHidden: false))["servers"] as? [[String: Any]])
+  #expect(servers.map { $0["startedBy"] as? String } == ["Claude Code", "Codex", nil, nil])
+  #expect(servers.map { $0["leftover"] as? Bool } == [false, true, nil, nil])
+  // A leftover is not the caller's descendant, so it stays unstoppable for the agent.
+  #expect(servers[1]["startedByYou"] as? Bool == false)
+}
+
 @Test func freePortAvoidsHiddenAndExtraPortsToo() async throws {
   let tools = ServerTools(
     environment: FakeEnvironment(

@@ -53,7 +53,9 @@ public struct LibprocProcessSource: ProcessSource {
       var size = bytes.count
       let status = bytes.withUnsafeMutableBytes { sysctl(&mib, 3, $0.baseAddress, &size, nil, 0) }
       if status == 0, size <= bytes.count {
-        result.arguments = ProcessArguments.parse(Array(bytes.prefix(size)))?.arguments
+        let filled = Array(bytes.prefix(size))
+        result.arguments = ProcessArguments.parse(filled)?.arguments
+        result.agentMarker = ProcessArguments.agentMarker(filled)
       } else if status != 0 && unavailable(errno) {
         return nil
       }

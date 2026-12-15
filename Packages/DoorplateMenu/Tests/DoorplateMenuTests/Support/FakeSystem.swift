@@ -96,9 +96,9 @@ actor FakeDocker: DockerSource {
   }
 
   var confirmAnswer = true
-  private(set) var confirmations: [(name: String, servers: [String])] = []
-  func confirmStopAll(name: String, servers: [String]) async -> Bool {
-    confirmations.append((name, servers))
+  private(set) var confirmations: [(message: String, servers: [String])] = []
+  func confirmStopAll(message: String, servers: [String]) async -> Bool {
+    confirmations.append((message, servers))
     return confirmAnswer
   }
 

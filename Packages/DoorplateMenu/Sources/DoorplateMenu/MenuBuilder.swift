@@ -102,7 +102,11 @@ private final class CommandBox {
     if snapshot.apps.isEmpty && snapshot.docker.isEmpty {
       menu.addItem(item(L10n.text(.menuEmpty), id: "empty"))
     }
-    appendGrouped(snapshot.apps, to: menu, state: state)
+    // Servers whose coding agent has ended get their own section (spec 8.4).
+    let leftovers = snapshot.apps.filter { $0.launchedBy?.isLeftover == true }
+    appendGrouped(
+      snapshot.apps.filter { $0.launchedBy?.isLeftover != true }, to: menu, state: state)
+    if !leftovers.isEmpty { appendLeftovers(leftovers, to: menu, state: state) }
     if !snapshot.system.isEmpty {
       separator(menu, id: "system.separator")
       append(snapshot.system, to: menu, state: state)
@@ -162,6 +166,20 @@ private final class CommandBox {
         append(rows, to: menu, state: state, dockerUnavailable: dockerUnavailable, indent: 1)
       }
     }
+  }
+
+  private func appendLeftovers(_ entries: [ServerEntry], to menu: NSMenu, state: MenuState) {
+    separator(menu, id: "leftovers.separator")
+    menu.addItem(item(L10n.text(.menuLeftovers), id: "leftovers.header"))
+    append(entries, to: menu, state: state)
+    let stoppable = entries.filter { $0.canTerminate && !state.stopping.contains($0.id) }
+    guard !stoppable.isEmpty else { return }
+    let title = L10n.format(.leftoversStop, stoppable.count)
+    let stop = item(title, id: "leftovers.stop", command: .stopLeftovers(stoppable.map(ref)))
+    stop.attributedTitle = NSAttributedString(
+      string: title,
+      attributes: [.foregroundColor: NSColor.systemRed, .font: NSFont.menuFont(ofSize: 0)])
+    menu.addItem(stop)
   }
 
   private func appendGroupHeader(
@@ -314,6 +332,10 @@ private final class CommandBox {
     }
     let docker = entry.section == .docker
     var info: [NSMenuItem] = []
+    if let launch = entry.launchedBy {
+      let key: L10n.Key = launch.isLeftover ? .subLeftBy : .subStartedBy
+      info.append(infoLine(L10n.format(key, launch.agent), id: "agent"))
+    }
     if !docker, let bytes = entry.memoryBytes {
       info.append(infoLine(L10n.format(.subMemory, MemoryText.format(bytes)), id: "memory"))
     }

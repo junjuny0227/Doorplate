@@ -81,9 +81,23 @@ public actor Scanner {
       resolved = await projects.prepare(directories: projectDirectories)
     }
     let classifier = Classifier(resolver: resolved, currentUID: currentUID)
-    let entries = Self.addingMemory(
-      to: classifier.classify(listeners: listeners, processes: records, containers: containers),
-      from: processes)
+    var parentTable = processes.parentIDs()
+    if parentTable.isEmpty {
+      // Fixture replay has no process table; the recorded parents are enough.
+      parentTable = records.compactMapValues(\.parentPID)
+    }
+    var lookedUp = records
+    let entries = AgentOwnership.adding(
+      to: Self.addingMemory(
+        to: classifier.classify(listeners: listeners, processes: records, containers: containers),
+        from: processes, parents: parentTable),
+      records: records, parents: parentTable,
+      process: { pid in
+        if let known = lookedUp[pid] { return known }
+        let record = processes.process(pid)
+        lookedUp[pid] = record
+        return record
+      })
     let snapshot = SnapshotBuilder.build(
       entries, dockerStatus: dockerStatus, settings: settings, now: now())
     previousSnapshot = snapshot
@@ -92,9 +106,9 @@ public actor Scanner {
 
   /// Fills `memoryBytes` for process rows outside the system section (spec 7.3). Every process
   /// row bounds the others' descendants, so no process is counted on two rows.
-  static func addingMemory(to entries: [ServerEntry], from source: any ProcessSource)
-    -> [ServerEntry]
-  {
+  static func addingMemory(
+    to entries: [ServerEntry], from source: any ProcessSource, parents: [Int32: Int32]
+  ) -> [ServerEntry] {
     func pid(_ entry: ServerEntry) -> Int32? {
       if case .process(let pid, _) = entry.target { return pid }
       return nil
@@ -103,7 +117,7 @@ public actor Scanner {
     let roots = Set(entries.filter { $0.section != .system }.compactMap(pid))
     guard !roots.isEmpty else { return entries }
     let totals = MemoryTotals.compute(
-      roots: roots, boundaries: boundaries, parents: source.parentIDs(),
+      roots: roots, boundaries: boundaries, parents: parents,
       footprint: source.memoryFootprint)
     return entries.map { entry in
       var entry = entry

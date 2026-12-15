@@ -108,7 +108,7 @@ struct L10nTests {
   @Test func koreanHasNoStrayEnglish() throws {
     let allowed = [
       "Doorplate", "Docker", "Compose", "Finder", "PID", "AirPlay", "AirDrop", "Handoff", "macOS",
-      "LiveReload", "git", "Claude Code", "Codex",
+      "LiveReload", "git", "Claude Code", "Codex", "Hermes",
     ]
     for (key, value) in try strings("ko") {
       var rest = value

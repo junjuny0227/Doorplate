@@ -25,6 +25,8 @@ public enum MenuCommand: Equatable, Sendable {
   case stop(EntryRef)
   /// A group's Stop All; asks once before stopping (spec 9.8).
   case stopAll([EntryRef], name: String)
+  /// Stops servers left by ended coding agent sessions; asks once first (spec 8.4, 9.9).
+  case stopLeftovers([EntryRef])
   case openSettings, checkForUpdates
   case openUpdatePage(URL)
   case quit

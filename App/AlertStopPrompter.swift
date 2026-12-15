@@ -15,10 +15,10 @@ import DoorplateMenu
     return alert.runModal() == .alertFirstButtonReturn
   }
 
-  func confirmStopAll(name: String, servers: [String]) async -> Bool {
+  func confirmStopAll(message: String, servers: [String]) async -> Bool {
     let alert = NSAlert()
     alert.alertStyle = .warning
-    alert.messageText = L10n.format(.alertConfirmStopAll, name, servers.count)
+    alert.messageText = message
     alert.informativeText = servers.joined(separator: "\n")
     let stop = alert.addButton(withTitle: L10n.text(.alertStop))
     let cancel = alert.addButton(withTitle: L10n.text(.alertCancel))

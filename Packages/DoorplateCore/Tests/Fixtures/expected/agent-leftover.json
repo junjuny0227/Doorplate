@@ -1,0 +1,112 @@
+{
+  "apps" : [
+    {
+      "canTerminate" : true,
+      "directory" : "\/Users\/dev\/shop-api",
+      "extras" : [
+
+      ],
+      "id" : "pid:210",
+      "isLongRunning" : false,
+      "launchedBy" : {
+        "agent" : "Claude Code",
+        "agentRunning" : true
+      },
+      "likelyHTTP" : true,
+      "primary" : {
+        "exposure" : "loopback",
+        "port" : 3000
+      },
+      "repositoryRoot" : "\/Users\/dev\/shop-api",
+      "section" : {
+        "app" : {
+
+        }
+      },
+      "startedAt" : "2026-12-15T05:10:00Z",
+      "target" : {
+        "process" : {
+          "pid" : 210,
+          "startedAt" : "2026-12-15T05:10:00Z"
+        }
+      },
+      "title" : "shop-api",
+      "tool" : "node"
+    },
+    {
+      "canTerminate" : true,
+      "directory" : "\/Users\/dev\/shop-web",
+      "extras" : [
+
+      ],
+      "id" : "pid:310",
+      "isLongRunning" : true,
+      "launchedBy" : {
+        "agent" : "Codex",
+        "agentRunning" : false
+      },
+      "likelyHTTP" : true,
+      "primary" : {
+        "exposure" : "loopback",
+        "port" : 4000
+      },
+      "repositoryRoot" : "\/Users\/dev\/shop-web",
+      "section" : {
+        "app" : {
+
+        }
+      },
+      "startedAt" : "2026-12-12T05:00:00Z",
+      "target" : {
+        "process" : {
+          "pid" : 310,
+          "startedAt" : "2026-12-12T05:00:00Z"
+        }
+      },
+      "title" : "shop-web",
+      "tool" : "node"
+    },
+    {
+      "canTerminate" : true,
+      "directory" : "\/Users\/dev\/blog",
+      "extras" : [
+
+      ],
+      "id" : "pid:410",
+      "isLongRunning" : false,
+      "likelyHTTP" : true,
+      "primary" : {
+        "exposure" : "loopback",
+        "port" : 5173
+      },
+      "repositoryRoot" : "\/Users\/dev\/blog",
+      "section" : {
+        "app" : {
+
+        }
+      },
+      "startedAt" : "2026-12-15T04:00:00Z",
+      "target" : {
+        "process" : {
+          "pid" : 410,
+          "startedAt" : "2026-12-15T04:00:00Z"
+        }
+      },
+      "title" : "blog",
+      "tool" : "vite"
+    }
+  ],
+  "badgeCount" : 3,
+  "docker" : [
+
+  ],
+  "dockerStatus" : "absent",
+  "hasLongRunning" : true,
+  "hidden" : [
+
+  ],
+  "scannedAt" : "2026-12-15T06:00:00Z",
+  "system" : [
+
+  ]
+}

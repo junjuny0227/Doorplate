@@ -65,3 +65,8 @@
 "settings.agents" = "编程智能体";
 "settings.agentsHint" = "让 Claude Code 或 Codex 查看服务器列表和空闲端口，并且只停止它们自己启动的服务器。在终端中运行下面任一命令。";
 "settings.copy" = "复制";
+"alert.confirmStopLeftovers" = "要退出智能体留下的 %d 个服务器吗？";
+"menu.leftovers" = "智能体留下的服务器";
+"leftovers.stop" = "清理（%d 个）";
+"sub.startedBy" = "由 %@ 启动";
+"sub.leftBy" = "由 %@ 启动 · 会话已结束";
