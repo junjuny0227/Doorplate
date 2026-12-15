@@ -62,3 +62,6 @@
 "settings.editor" = "编辑器";
 "settings.editorAutomatic" = "自动";
 "settings.editorNone" = "未安装支持的编辑器。";
+"settings.agents" = "编程智能体";
+"settings.agentsHint" = "让 Claude Code 或 Codex 查看服务器列表和空闲端口，并且只停止它们自己启动的服务器。在终端中运行下面任一命令。";
+"settings.copy" = "复制";
