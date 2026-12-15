@@ -198,6 +198,8 @@ private final class CommandBox {
     let id = "group:" + key
     let header = item(text, id: id)
     header.attributedTitle = attributed(text, gray: gray)
+    // No dot, but the same text start as the rows, so the server count lines up with the tools.
+    header.image = StatusDot.spacer()
     header.isEnabled = true
     let stoppable =
       dockerUnavailable
@@ -278,12 +280,12 @@ private final class CommandBox {
       if stopping { text += " · " + L10n.text(.rowStopping) }
       if !system, let tool = entry.tool { text += "\t" + tool }
       let row = item(text, id: entry.id)
-      row.attributedTitle = attributed(text, orangeSuffix: suffix, gray: branch)
+      let shift = CGFloat(indent) * Self.indentWidth
+      row.attributedTitle = attributed(text, orangeSuffix: suffix, gray: branch, shift: shift)
       let dot: StatusDot =
         system ? .system : docker ? .docker : entry.isLongRunning ? .longRunning : .running
-      row.image = dot.image()
+      row.image = dot.image(indent: shift)
       row.isEnabled = true
-      row.indentationLevel = indent
       row.submenu = submenu(entry, stopping: stopping, dockerUnavailable: dockerUnavailable)
       menu.addItem(row)
       if entry.canTerminate && !system && !stopping && !dockerUnavailable {
@@ -440,11 +442,18 @@ private final class CommandBox {
     name.count > 24 ? String(name.prefix(23)) + "…" : name
   }
 
-  private func attributed(_ text: String, orangeSuffix: String? = nil, gray: NSRange? = nil)
-    -> NSAttributedString
-  {
+  /// How far a row inside a group is indented (spec 8.3).
+  static let indentWidth: CGFloat = 14
+  /// Where the right column (tool, server count) ends, measured from a row's text start.
+  static let columnEnd: CGFloat = 320
+
+  /// `shift` is how much further right this row's text starts than a plain row's; the tab stop
+  /// moves left by the same amount so every right column ends at one edge.
+  private func attributed(
+    _ text: String, orangeSuffix: String? = nil, gray: NSRange? = nil, shift: CGFloat = 0
+  ) -> NSAttributedString {
     let paragraph = NSMutableParagraphStyle()
-    paragraph.tabStops = [NSTextTab(textAlignment: .right, location: 320)]
+    paragraph.tabStops = [NSTextTab(textAlignment: .right, location: Self.columnEnd - shift)]
     let title = NSMutableAttributedString(
       string: text, attributes: [.font: NSFont.menuFont(ofSize: 0), .paragraphStyle: paragraph])
     if let gray {
