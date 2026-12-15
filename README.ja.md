@@ -45,6 +45,8 @@ Doorplate は、接続を待ち受けている各ポートがどのプロジェ�
   グループには合計を表示します。
 - **コードを開きます。** サブメニューの **VS Code で開く**（設定で Cursor、Zed、JetBrains IDE など
   を選択）でサーバのリポジトリを開きます。
+- **コーディングエージェントと連携します。** Claude Code や Codex が MCP でポートの持ち主の
+  プロジェクトを調べ、空いているポートを受け取り、自分で起動したサーバだけを停止します（あなたのサーバは停止しません）。
 - **表示を更新し続けます。** メニューを開いている間も一覧が更新され、長時間実行中のサーバは
   オレンジ色（`· 3d`）で示されます。
 - **アプリ自体を更新できます。** 署名済みアップデート（Sparkle）を使います。
@@ -82,7 +84,8 @@ Doorplate は、接続を待ち受けている各ポートがどのプロジェ�
 ## 基本方針
 
 - **ローカルで完結します。** Mac のプロセスとソケットの情報を読み取り、Docker とはローカルの
-  unix ソケット経由でのみ通信します。各ポートに接続することはありません。
+  unix ソケット経由でのみ通信します。各ポートに接続することはありません。コーディングエージェント向けの
+  MCP サーバは標準入出力だけで通信し、ポートを開きません。
 - **管理者権限は不要です。** `sudo` もヘルパーツールも使いません。
 - **ネットワーク通信はアップデートのみです。** Mac の情報を外部に送りません。通信は GitHub Pages の
   appcast（`https://junjuny0227.github.io/Doorplate/appcast.xml`）へのアップデート確認のみです。
@@ -139,6 +142,21 @@ Doorplate は 1 日に一度アップデートを確認します。今すぐ確�
 **アップデートを確認…**を選びます。アップデートは、インストール前に Doorplate のアップデート署名鍵で
 検証します。Homebrew cask は更新をアプリに任せるため（`auto_updates`）、通常の `brew upgrade` では
 スキップされます。`brew upgrade --cask --greedy doorplate` では Homebrew 経由で再インストールします。
+
+### コーディングエージェント（MCP）
+
+アプリ内の `doorplate-mcp` は、コーディングエージェント向けの MCP サーバです。一度登録すれば使えます
+（設定ウインドウにも同じコマンドとコピーボタンがあります）。
+
+```sh
+claude mcp add --scope user doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+codex mcp add doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+```
+
+エージェントは 3 つのツールを使えます：`list_servers`（ポート、プロジェクト、フォルダ、ブランチ、PID、
+メモリ）、`find_free_port`、`stop_server`。`stop_server` はそのエージェント自身が起動したサーバ
+（エージェントの子孫プロセス）だけを停止し、それ以外のサーバはユーザに確認するよう返します。コンテナは
+一覧に表示するだけで停止しません。Homebrew cask は `doorplate-mcp` を PATH にもリンクします。
 
 ## ソースからビルド
 

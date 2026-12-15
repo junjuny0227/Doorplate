@@ -47,6 +47,8 @@ open the menu and read `5173  @acme/web  vite`.
   included (`Memory 412 MB`), and a group shows its total.
 - **Opens the code.** **Open in VS Code** (or Cursor, Zed, a JetBrains IDE: your pick in
   Settings) opens the server's repository from its submenu.
+- **Works with coding agents.** Claude Code and Codex can ask Doorplate which project
+  owns a port, get a free port, and stop the servers they started (never yours) over MCP.
 - **Stays live.** The list updates while the menu is open, and servers running for a
   long time are marked in orange (`· 3d`).
 - **Updates itself** with signed updates (Sparkle).
@@ -84,7 +86,8 @@ there is none, Doorplate uses the folder name.
 ## Principles
 
 - **Local only.** Doorplate reads process and socket information on your Mac and talks
-  to Docker only through its local unix socket. It never connects to your ports.
+  to Docker only through its local unix socket. It never connects to your ports. The MCP
+  server for coding agents talks over stdin and stdout and opens no port.
 - **No administrator rights.** No `sudo`, no helper tools.
 - **Network only for updates.** Nothing leaves your Mac. The one request is the update
   check against the appcast on GitHub Pages
@@ -145,6 +148,22 @@ check now. An update is verified against Doorplate's update signing key before i
 installed. The Homebrew cask leaves updates to the app (`auto_updates`), so plain
 `brew upgrade` skips it; `brew upgrade --cask --greedy doorplate` reinstalls it through
 Homebrew.
+
+### Coding agents (MCP)
+
+`doorplate-mcp` inside the app is an MCP server for coding agents. Register it once
+(Settings shows these commands with a Copy button):
+
+```sh
+claude mcp add --scope user doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+codex mcp add doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+```
+
+The agent then gets three tools: `list_servers` (port, project, folder, branch, PID,
+memory), `find_free_port`, and `stop_server`. `stop_server` stops only servers the agent
+started itself (processes descended from it); for any other server it tells the agent to
+ask you. Containers are listed but never stopped. The Homebrew cask also links
+`doorplate-mcp` into your PATH.
 
 ## Build from source
 
