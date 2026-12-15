@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import DoorplateCore
@@ -240,7 +241,6 @@ func developmentServerOnAirPlayPortIsApp(_ port: UInt16) {
   let claude = proc(
     "2.1.332", path: "/Users/dev/.local/share/claude/versions/2.1.332",
     args: ["/Users/dev/.local/bin/claude", "--session-id", "x"])
-  #expect(detect(claude) == ToolMatch(tool: "claude", section: .app, title: nil))
   #expect(ToolDetector.commandName(claude) == "claude")
 }
 @Test func versionNamedExecutableWithoutAUsefulArgvKeepsTheFileName() {
@@ -253,4 +253,70 @@ func developmentServerOnAirPlayPortIsApp(_ port: UInt16) {
   #expect(!ToolDetector.isVersion("node") && !ToolDetector.isVersion("3000"))
   #expect(!ToolDetector.isVersion("python3.12") && !ToolDetector.isVersion("1..2"))
   #expect(ToolDetector.commandName(proc("node", path: "/bin/node", args: ["anything"])) == "node")
+}
+private func agentProc(_ path: String, args: [String], cwd: String? = nil) -> ProcessRecord {
+  ProcessRecord(
+    pid: 1, name: (path as NSString).lastPathComponent, executablePath: path, arguments: args,
+    cwd: cwd)
+}
+@Test func claudeCodeIsAHiddenAgentEvenBehindAVersionSymlink() {
+  let claude = agentProc(
+    "/Users/dev/.local/share/claude/versions/2.1.332",
+    args: ["/Users/dev/.local/bin/claude", "--session-id", "x"], cwd: "/Users/dev/shop")
+  #expect(
+    detect(claude)
+      == ToolMatch(tool: "Claude Code", section: .hidden(.devTool), title: "Claude Code"))
+}
+@Test(arguments: [
+  ("/opt/homebrew/bin/codex", "Codex"), ("/usr/local/bin/opencode", "OpenCode"),
+  ("/Users/dev/.local/bin/cursor-agent", "Cursor CLI"),
+])
+func agentCLIsByCommandName(path: String, name: String) {
+  #expect(
+    detect(agentProc(path, args: [path]))
+      == ToolMatch(
+        tool: name, section: .hidden(.devTool), title: name))
+}
+@Test func npmInstalledAgentIsNamedByItsScript() {
+  let gemini = agentProc(
+    "/opt/homebrew/bin/node", args: ["node", "--no-warnings", "/opt/homebrew/bin/gemini"])
+  #expect(detect(gemini).section == .hidden(.devTool))
+  #expect(detect(gemini).title == "Gemini CLI")
+}
+@Test func pluginServerInsideAnAgentFolderIsHidden() {
+  let plugin = agentProc(
+    "/opt/homebrew/bin/node", args: ["node", "server.cjs", "--id=1"],
+    cwd: "/Users/dev/.claude/plugins/cache/x/superpowers/7.1.0")
+  // No title: the project resolver names it after the plugin folder.
+  #expect(
+    detect(plugin) == ToolMatch(tool: "Claude Code", section: .hidden(.devTool), title: nil))
+}
+@Test func gatewayWithAnInterpreterInsideAnAgentFolderIsHidden() {
+  let gateway = agentProc(
+    "/Users/dev/.hermes/tools/python-3.14/bin/python3",
+    args: ["python3", "-m", "hermes_cli.main", "gateway", "run"])
+  #expect(detect(gateway) == ToolMatch(tool: "Hermes", section: .hidden(.devTool), title: nil))
+}
+@Test func serverMerelyRunningInsideAnAgentFolderStaysAnApp() {
+  // Only the working directory is there: e.g. a test server started in a scratch folder.
+  let server = agentProc(
+    "/opt/homebrew/bin/python3", args: ["python3", "-m", "http.server", "8796"],
+    cwd: "/Users/dev/.hermes/cache/scratch/acme")
+  #expect(detect(server).section == .app)
+  let node = agentProc(
+    "/opt/homebrew/bin/node", args: ["node", "/Users/dev/shop/node_modules/.bin/vite"],
+    cwd: "/Users/dev/.claude/worktrees/shop")
+  #expect(detect(node) == ToolMatch(tool: "vite", section: .app, title: nil))
+}
+@Test func agentDesktopAppsStayOtherApps() {
+  let app = agentProc(
+    "/Applications/Claude.app/Contents/Resources/claude", args: ["claude"])
+  #expect(detect(app).section == .hidden(.otherApp))
+}
+@Test func lookalikeNamesAreNotAgents() {
+  #expect(
+    detect(agentProc("/usr/local/bin/claude-server", args: ["claude-server"])).section == .app)
+  #expect(detect(agentProc("/Users/dev/shop/.claudeignore/run", args: ["run"])).section == .app)
+  let script = agentProc("/opt/homebrew/bin/node", args: ["node", "/Users/dev/codex/server.js"])
+  #expect(detect(script) == ToolMatch(tool: "node", section: .app, title: nil))
 }

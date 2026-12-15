@@ -71,7 +71,7 @@
       },
       "noise": {
         "title": "Hides the noise",
-        "text": "IDEs, build daemons and other apps stay hidden until you choose to show them in Settings. Worker processes that share a socket appear as one row; debugger, inspector and LiveReload ports are grouped under their server."
+        "text": "IDEs, build daemons, coding agents (Claude Code, Codex) and other apps stay hidden until you choose to show them in Settings. Worker processes that share a socket appear as one row; debugger, inspector and LiveReload ports are grouped under their server."
       },
       "system": {
         "title": "Explains macOS's own ports",

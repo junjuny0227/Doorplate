@@ -17,10 +17,10 @@ public struct ToolMatch: Sendable, Equatable {
 
 public enum ToolDetector {
   private enum Rule {
-    case runtime, node, java, adb, cargo, python, ruby, ide, airplay, other, fallback
+    case runtime, agent, node, java, adb, cargo, python, ruby, ide, airplay, other, fallback
   }
   private static let rules: [Rule] = [
-    .runtime, .node, .java, .adb, .cargo, .python, .ruby, .ide, .airplay, .other, .fallback,
+    .runtime, .agent, .node, .java, .adb, .cargo, .python, .ruby, .ide, .airplay, .other, .fallback,
   ]
   private static let frameworks = ["vite", "next", "nuxt", "astro", "remix", "webpack"]
   private static let ides = [
@@ -28,6 +28,17 @@ public enum ToolDetector {
     "Android Studio", "Fleet", "Visual Studio Code", "Cursor", "Zed", "Xcode",
   ]
   private static let runtimes = ["Docker", "OrbStack", "Rancher Desktop", "Podman Desktop"]
+  /// Coding-agent CLIs by the command they run as (spec 7.2, plan 10). Common words (`goose`,
+  /// `amp`) are left out: other programs use them too.
+  private static let agentCommands = [
+    "claude": "Claude Code", "codex": "Codex", "gemini": "Gemini CLI", "opencode": "OpenCode",
+    "cursor-agent": "Cursor CLI",
+  ]
+  /// Agent home folders; their plugin servers and gateways have no telling name of their own.
+  private static let agentFolders = [
+    ".claude": "Claude Code", ".codex": "Codex", ".gemini": "Gemini CLI", ".hermes": "Hermes",
+  ]
+  private static let interpreters = ["node", "bun", "deno", "python", "python3"]
 
   public static func detect(_ process: ProcessRecord, parent: ProcessRecord?, ports: [UInt16])
     -> ToolMatch
@@ -51,6 +62,10 @@ public enum ToolDetector {
           || executable.hasPrefix("qemu-system-")
         {
           return match("container runtime", .hidden(.otherApp), executable, stoppable: false)
+        }
+      case .agent:
+        if !path.contains(".app/Contents/"), let agent = agent(process, executable: executable) {
+          return match(agent.name, .hidden(.devTool), agent.title)
         }
       case .node:
         if executable == "node" || process.name.hasPrefix("next-server")
@@ -152,6 +167,36 @@ public enum ToolDetector {
     let parts = name.split(separator: ".", omittingEmptySubsequences: false)
     return parts.count >= 2
       && parts.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isASCII) && $0.allSatisfy(\.isNumber) }
+  }
+  /// A coding agent or a helper it started: by command name, or by an executable or script
+  /// inside an agent folder. A working directory alone does not count (a user's server may run
+  /// there).
+  static func agent(_ process: ProcessRecord, executable: String) -> (
+    name: String, title: String?
+  )? {
+    let script = scriptPath(process, executable: executable)
+    let command = script.map { URL(fileURLWithPath: $0).lastPathComponent } ?? executable
+    if let name = agentCommands[command] { return (name, name) }
+    let paths = [process.executablePath, script].compactMap { $0 }
+    let folders = paths.flatMap { $0.split(separator: "/") }.compactMap { agentFolders[String($0)] }
+    return folders.first.map { ($0, nil) }
+  }
+  /// The script an interpreter runs (`node /x/bin/gemini`), resolved against the cwd when
+  /// relative; nil for other executables and for `python -m module`.
+  private static func scriptPath(_ process: ProcessRecord, executable: String) -> String? {
+    let base = executable.lowercased()
+    guard interpreters.contains(where: { base == $0 || base.hasPrefix("python3.") }) else {
+      return nil
+    }
+    for argument in (process.arguments ?? []).dropFirst() {
+      // A module or inline code has no script file.
+      if ["-m", "-c", "-e", "--eval"].contains(argument) { return nil }
+      if argument.hasPrefix("-") { continue }
+      if argument.hasPrefix("/") { return argument }
+      guard let cwd = process.cwd else { return nil }
+      return URL(fileURLWithPath: cwd).appendingPathComponent(argument).standardized.path
+    }
+    return nil
   }
   private static func match(
     _ tool: String?, _ section: Section, _ title: String? = nil, stoppable: Bool = true
