@@ -65,3 +65,8 @@
 "settings.agents" = "コーディングエージェント";
 "settings.agentsHint" = "Claude Code や Codex がサーバの一覧と空いているポートを確認し、自分で起動したサーバだけを停止できるようにします。ターミナルで次のどちらかのコマンドを実行してください。";
 "settings.copy" = "コピー";
+"alert.confirmStopLeftovers" = "エージェントが残したサーバ %d 個を終了しますか？";
+"menu.leftovers" = "エージェントが残したサーバ";
+"leftovers.stop" = "片付ける（%d 個）";
+"sub.startedBy" = "%@ が起動";
+"sub.leftBy" = "%@ が起動 · セッション終了";

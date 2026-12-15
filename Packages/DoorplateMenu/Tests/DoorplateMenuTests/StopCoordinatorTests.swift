@@ -24,7 +24,7 @@ import Testing
     let prompter = FakePrompter()
     let coordinator = make(signaler, prompter)
     await coordinator.stopAll(refs(), name: "acme")
-    #expect(prompter.confirmations.map(\.name) == ["acme"])
+    #expect(prompter.confirmations.map(\.message) == ["Stop all servers in acme (2)?"])
     #expect(prompter.confirmations.first?.servers == ["5101  web-101", "5102  web-102"])
     #expect(
       Set(signaler.signals) == [.init(value: SIGTERM, pid: 101), .init(value: SIGTERM, pid: 102)])
@@ -40,6 +40,15 @@ import Testing
     await coordinator.stopAll(refs(), name: "acme")
     #expect(prompter.confirmations.count == 1)
     #expect(signaler.signals.isEmpty)
+  }
+
+  @Test func leftoversAskWithTheirOwnQuestion() async {
+    let signaler = FakeSignaler(exits: [true, true])
+    let prompter = FakePrompter()
+    let coordinator = make(signaler, prompter)
+    await coordinator.stopLeftovers(refs())
+    #expect(prompter.confirmations.map(\.message) == ["Stop 2 servers left by coding agents?"])
+    #expect(Set(signaler.signals.map(\.pid)) == [101, 102])
   }
 
   @Test func stopAllWithNothingToStopDoesNotAsk() async {

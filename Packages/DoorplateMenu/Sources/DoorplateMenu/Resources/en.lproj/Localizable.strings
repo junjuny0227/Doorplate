@@ -65,3 +65,8 @@
 "settings.agents" = "Coding agents";
 "settings.agentsHint" = "Let Claude Code or Codex see your servers, pick free ports and stop only the servers they started. Run one of these in Terminal.";
 "settings.copy" = "Copy";
+"alert.confirmStopLeftovers" = "Stop %d servers left by coding agents?";
+"menu.leftovers" = "Left by coding agents";
+"leftovers.stop" = "Clean Up (%d)";
+"sub.startedBy" = "Started by %@";
+"sub.leftBy" = "Started by %@ · session ended";
