@@ -71,7 +71,7 @@
       },
       "noise": {
         "title": "필요 없는 것은 숨깁니다",
-        "text": "IDE, 빌드 데몬, 다른 앱은 설정에서 켜기 전까지 숨깁니다. 소켓을 나눠 쓰는 worker 프로세스는 한 행으로, 디버거·inspector·LiveReload 포트는 해당 서버 아래에 묶습니다."
+        "text": "IDE, 빌드 데몬, 코딩 에이전트(Claude Code, Codex), 다른 앱은 설정에서 켜기 전까지 숨깁니다. 소켓을 나눠 쓰는 worker 프로세스는 한 행으로, 디버거·inspector·LiveReload 포트는 해당 서버 아래에 묶습니다."
       },
       "system": {
         "title": "macOS 자체 포트도 알려 줍니다",

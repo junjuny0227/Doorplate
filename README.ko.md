@@ -30,7 +30,7 @@ Doorplate는 열려 있는 포트마다 어느 프로젝트의 서버인지 보�
 - **Docker Compose를 알아봅니다.** 컨테이너가 게시한 포트를 Compose 서비스 이름으로
   보여 주고, 오른쪽에 컨테이너 이름을 둡니다. Docker Desktop, OrbStack, Colima에서
   동작합니다.
-- **필요 없는 것은 숨깁니다.** IDE, 빌드 데몬, 다른 앱은 설정에서 켜기 전까지
+- **필요 없는 것은 숨깁니다.** IDE, 빌드 데몬, 코딩 에이전트(Claude Code, Codex), 다른 앱은 설정에서 켜기 전까지
   숨깁니다. 소켓을 나눠 쓰는 worker 프로세스는 한 행으로, 디버거·inspector·LiveReload
   포트는 해당 서버 아래에 묶습니다.
 - **macOS 자체 포트도 알려 줍니다.** AirPlay 등 macOS 서비스는 기본적으로 숨김

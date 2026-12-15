@@ -30,7 +30,7 @@ open the menu and read `5173  @acme/web  vite`.
 - **Understands Docker Compose.** Published container ports show the Compose service
   name, with the container name on the right. Works with Docker Desktop, OrbStack and
   Colima.
-- **Hides the noise.** IDEs, build daemons and other apps stay hidden until you choose
+- **Hides the noise.** IDEs, build daemons, coding agents (Claude Code, Codex) and other apps stay hidden until you choose
   to show them in Settings. Worker processes that share a socket appear as one row;
   debugger, inspector and LiveReload ports are grouped under their server.
 - **Explains macOS's own ports.** Turn on **Show system ports** in Settings to see
