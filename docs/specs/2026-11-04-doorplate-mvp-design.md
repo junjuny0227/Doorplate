@@ -246,7 +246,7 @@ pid마다 이름, 실행 파일 경로, argv, cwd, 부모 pid, 부모의 argv, �
 | 단서 | 분류 | 도구 표시 |
 |---|---|---|
 | 컨테이너 런타임: `Docker`·`OrbStack`·`Rancher Desktop`·`Podman Desktop` 앱 안의 실행 파일, 또는 `limactl`·`vfkit`·`qemu-system-*`·`gvproxy`·`krunkit` | 다른 앱(숨김, 종료 불가) | 런타임 이름 |
-| 코딩 에이전트 CLI: 실행 파일 이름(node·bun·python이면 스크립트 이름)이 `claude`·`codex`·`gemini`·`opencode`·`cursor-agent`. `.app` 안은 제외 | 개발 도구(숨김), 제목은 제품 이름(`Claude Code`, `Codex`, `Gemini CLI`, `OpenCode`, `Cursor CLI`) | 제품 이름 |
+| 코딩 에이전트 CLI: 실행 파일 이름(node·bun·deno·python이면 스크립트 이름, `-m`·`-c`·`-e`로 실행하면 없음)이 `claude`·`codex`·`gemini`·`opencode`·`cursor-agent`. `.app` 안은 제외 | 개발 도구(숨김), 제목은 제품 이름(`Claude Code`, `Codex`, `Gemini CLI`, `OpenCode`, `Cursor CLI`) | 제품 이름 |
 | 에이전트 폴더(`~/.claude`·`~/.codex`·`~/.gemini`·`~/.hermes`) 안의 실행 파일이나 스크립트(상대 경로는 cwd 기준). cwd만 그 안인 경우와 `.app` 안은 제외 | 개발 도구(숨김), 제목은 프로젝트 이름 | 에이전트 이름 |
 | node + argv에 `vite`·`next`·`nuxt`·`astro`·`remix`·`webpack` | 앱 | 해당 이름 |
 | java + 메인 클래스 `GradleDaemon`·`KotlinCompileDaemon` | 개발 도구(숨김) | `gradle daemon` 등 |
