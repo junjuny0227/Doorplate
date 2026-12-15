@@ -55,6 +55,7 @@
 - 관리자 권한을 쓰지 않는다. 예외는 실험 계획의 비교용 `sudo lsof`이고, 사용자가 직접 실행한다.
 - Docker 런타임 프로세스(Docker Desktop, OrbStack, Colima 등)는 종료하지 않는다. 컨테이너는 Docker API로만 정지한다.
 - 포트에 접속해 확인하지 않는다. 네트워크는 Docker unix 소켓과 업데이트 확인뿐이고, 사용 통계를 모으지 않는다.
+- 에이전트용 MCP 서버(`doorplate-mcp`, 스펙 6.5)는 stdio로만 말하고 포트를 열지 않는다. `stop_server`는 호출한 에이전트의 자손 프로세스만 끄고 컨테이너는 끄지 않는다. 이 규칙을 넓히려면 스펙을 먼저 고친다.
 - 외부 패키지는 Sparkle 하나다. 다른 의존성은 계획을 먼저 고친 뒤 추가한다. `site/`의 npm 패키지(React, Vite, TypeScript, Vitest, Biome)는 제품 소개 페이지의 개발·빌드에만 쓰고 Swift 앱에 넣지 않는다(계획 5).
 - GitHub Pages는 `gh-pages` 브랜치 소스(legacy)를 유지한다. 사이트 배포는 `appcast.xml`을 삭제·수정하지 않고 옆의 정적 파일만 바꾸며, appcast 워크플로와 `appcast-gh-pages` 동시성 그룹을 함께 쓴다. Pages 소스 설정을 바꾸지 않는다.
 - Sparkle EdDSA 비밀 키는 로컬 키체인과 GitHub Secret `SPARKLE_ED_PRIVATE_KEY`에만 둔다. 출력하거나 커밋하지 않는다.
