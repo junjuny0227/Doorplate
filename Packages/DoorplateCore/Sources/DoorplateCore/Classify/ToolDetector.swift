@@ -64,7 +64,7 @@ public enum ToolDetector {
           return match("container runtime", .hidden(.otherApp), executable, stoppable: false)
         }
       case .agent:
-        if !path.contains(".app/Contents/"), let agent = agent(process, executable: executable) {
+        if let agent = agent(process) {
           return match(agent.name, .hidden(.devTool), agent.title)
         }
       case .node:
@@ -171,9 +171,11 @@ public enum ToolDetector {
   /// A coding agent or a helper it started: by command name, or by an executable or script
   /// inside an agent folder. A working directory alone does not count (a user's server may run
   /// there).
-  static func agent(_ process: ProcessRecord, executable: String) -> (
-    name: String, title: String?
-  )? {
+  /// Desktop apps (`.app` bundles) are excluded: they stay other apps.
+  public static func agent(_ process: ProcessRecord) -> (name: String, title: String?)? {
+    let path = process.executablePath ?? process.name
+    guard !path.contains(".app/Contents/") else { return nil }
+    let executable = commandName(process)
     let script = scriptPath(process, executable: executable)
     let command = script.map { URL(fileURLWithPath: $0).lastPathComponent } ?? executable
     if let name = agentCommands[command] { return (name, name) }
