@@ -37,6 +37,23 @@ targets:
       - package: DoorplateCore
       - package: DoorplateMenu
       - package: Sparkle
+      # The MCP server for coding agents ships next to the app binary (spec 6.5).
+      - target: doorplate-mcp
+        embed: true
+        copy:
+          destination: executables
+  doorplate-mcp:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Packages/DoorplateCore/Sources/doorplate-mcp
+    dependencies:
+      - package: DoorplateCore
+        product: DoorplateMCP
+    settings:
+      base:
+        PRODUCT_NAME: doorplate-mcp
+        SKIP_INSTALL: YES
 schemes:
   Doorplate:
     build:
