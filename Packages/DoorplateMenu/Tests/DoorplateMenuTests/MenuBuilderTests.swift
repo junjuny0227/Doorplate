@@ -30,6 +30,12 @@ import Testing
     try #require(menu.items.first { $0.identifier?.rawValue == id && !$0.isAlternate })
   }
   private func submenu() throws -> NSMenu { try #require(row().submenu) }
+  private func tabStop(_ item: NSMenuItem) -> CGFloat? {
+    let style =
+      item.attributedTitle?.attribute(.paragraphStyle, at: 0, effectiveRange: nil)
+      as? NSParagraphStyle
+    return style?.tabStops.first?.location
+  }
   private func choose(_ item: NSMenuItem) throws {
     let action = try #require(item.action)
     #expect(NSApp.sendAction(action, to: item.target, from: item))
@@ -221,7 +227,8 @@ import Testing
     acme()
     let header = try row("group:/Users/dev/acme")
     #expect(header.title == "acme · main\t2 servers")
-    #expect(header.image == nil && header.indentationLevel == 0)
+    // No visible dot, but a dot-wide spacer so the text starts where the rows' text does.
+    #expect(header.image?.size.width == StatusDot.size)
     let index = menu.index(of: header)
     let ids = menu.items[index...].filter { !$0.isAlternate }.prefix(4).map {
       $0.identifier?.rawValue
@@ -229,10 +236,14 @@ import Testing
     #expect(ids == ["group:/Users/dev/acme", "pid:101", "pid:102", "pid:103"])
     // Rows inside the group are indented and leave the branch to the header.
     #expect(try row("pid:101").title == "3000  @acme/site\tvite")
-    #expect(try row("pid:101").indentationLevel == 1)
+    #expect(try row("pid:101").image?.size.width == StatusDot.size + MenuBuilder.indentWidth)
     #expect(menu.items[menu.index(of: try row("pid:101")) + 1].indentationLevel == 1)
     // A project with one server keeps today's row.
-    #expect(try row("pid:103").indentationLevel == 0)
+    #expect(try row("pid:103").image?.size.width == StatusDot.size)
+    // Every right column ends at one edge: the tab moves left by the extra text start.
+    #expect(tabStop(try row("pid:101")) == MenuBuilder.columnEnd - MenuBuilder.indentWidth)
+    #expect(tabStop(try row("pid:103")) == MenuBuilder.columnEnd)
+    #expect(tabStop(header) == MenuBuilder.columnEnd)
     let gray = try #require(header.attributedTitle)
     #expect(
       gray.attribute(
@@ -332,7 +343,7 @@ import Testing
     #expect(header.title == "acme\t2 servers")
     #expect(
       header.submenu?.items.map(\.title) == ["Show Compose Folder in Finder", "", "Stop All (2)"])
-    #expect(try row("docker:db").indentationLevel == 1)
+    #expect(try row("docker:db").image?.size.width == StatusDot.size + MenuBuilder.indentWidth)
   }
 
   @Test func alternateStopOnlyWhenTerminable() throws {
