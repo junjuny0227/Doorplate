@@ -23,6 +23,18 @@ public struct PortBinding: Sendable, Equatable, Codable {
 
 }
 
+/// Which coding agent started a server, and whether that agent is still running (spec 7.6).
+/// A server whose agent is gone is a leftover (spec 8.4).
+public struct AgentLaunch: Sendable, Equatable, Codable {
+  public var agent: String
+  public var agentRunning: Bool
+  public var isLeftover: Bool { !agentRunning }
+  public init(agent: String, agentRunning: Bool) {
+    self.agent = agent
+    self.agentRunning = agentRunning
+  }
+}
+
 public struct ServerEntry: Sendable, Equatable, Codable {
   static let airPlayTool = "airplay"
 
@@ -45,6 +57,8 @@ public struct ServerEntry: Sendable, Equatable, Codable {
   /// Bytes used by the process and its descendants (spec 7.3); nil for containers, system rows
   /// and unreadable processes. Missing in older fixtures; decodes as nil.
   public var memoryBytes: UInt64?
+  /// Set when a coding agent started this app server (spec 7.6). Missing in older fixtures.
+  public var launchedBy: AgentLaunch?
 
   public var isAirPlay: Bool { section == .system && tool == Self.airPlayTool }
 
@@ -53,7 +67,7 @@ public struct ServerEntry: Sendable, Equatable, Codable {
     image: String? = nil, primary: PortBinding, extras: [PortBinding] = [],
     directory: String? = nil, repositoryRoot: String? = nil, branch: String? = nil,
     startedAt: Date? = nil, isLongRunning: Bool = false, likelyHTTP: Bool, canTerminate: Bool,
-    memoryBytes: UInt64? = nil
+    memoryBytes: UInt64? = nil, launchedBy: AgentLaunch? = nil
   ) {
     self.id = id
     self.target = target
@@ -71,6 +85,7 @@ public struct ServerEntry: Sendable, Equatable, Codable {
     self.likelyHTTP = likelyHTTP
     self.canTerminate = canTerminate
     self.memoryBytes = memoryBytes
+    self.launchedBy = launchedBy
   }
 
 }
