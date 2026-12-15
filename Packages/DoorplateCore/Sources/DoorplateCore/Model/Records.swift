@@ -30,9 +30,13 @@ public struct ProcessRecord: Sendable, Equatable, Codable {
   public var parentPID: Int32?
   public var startedAt: Date?
   public var uid: UInt32?
+  /// The coding agent whose environment this process started in (spec 7.3). Missing in
+  /// fixtures written before plan 12; decodes as nil.
+  public var agentMarker: AgentMarker?
   public init(
     pid: Int32, name: String, executablePath: String? = nil, arguments: [String]? = nil,
-    cwd: String? = nil, parentPID: Int32? = nil, startedAt: Date? = nil, uid: UInt32? = nil
+    cwd: String? = nil, parentPID: Int32? = nil, startedAt: Date? = nil, uid: UInt32? = nil,
+    agentMarker: AgentMarker? = nil
   ) {
     self.pid = pid
     self.name = name
@@ -42,8 +46,20 @@ public struct ProcessRecord: Sendable, Equatable, Codable {
     self.parentPID = parentPID
     self.startedAt = startedAt
     self.uid = uid
+    self.agentMarker = agentMarker
   }
 
+}
+
+/// A coding agent's mark in a process's environment (spec 7.3): which agent, and for Claude
+/// Code the agent's pid (`CLAUDE_PID`). No other environment value is kept.
+public struct AgentMarker: Sendable, Equatable, Codable {
+  public var agent: String
+  public var agentPID: Int32?
+  public init(agent: String, agentPID: Int32? = nil) {
+    self.agent = agent
+    self.agentPID = agentPID
+  }
 }
 
 public struct Container: Sendable, Equatable, Codable {

@@ -23,6 +23,38 @@ struct SystemSourceTests {
     #expect(result.arguments == [huge])
   }
 
+  @Test func readsOnlyAgentMarkerKeys() throws {
+    let claude = buffer(
+      argc: 2,
+      tail: Array(
+        "/bin/node\0\0node\0dev\0API_TOKEN=secret\0CLAUDECODE=1\0HERMES_SESSION_ID=s\0CLAUDE_PID=4242\0"
+          .utf8))
+    let marker = try #require(ProcessArguments.agentMarker(claude))
+    #expect(marker == AgentMarker(agent: "Claude Code", agentPID: 4242))
+    #expect(!"\(marker)".contains("secret"))
+    let codex = buffer(argc: 1, tail: Array("/bin/x\0x\0CODEX_THREAD_ID=t\0CLAUDE_PID=7\0".utf8))
+    #expect(ProcessArguments.agentMarker(codex) == AgentMarker(agent: "Codex"))
+    let hermes = buffer(argc: 1, tail: Array("/bin/x\0x\0HERMES_SESSION_ID=a\0".utf8))
+    #expect(ProcessArguments.agentMarker(hermes) == AgentMarker(agent: "Hermes"))
+  }
+
+  @Test func ignoresLookalikeAndMissingMarkers() {
+    for tail in [
+      "/bin/x\0x\0HOME=/u\0CLAUDECODEX=1\0MY_HERMES_SESSION_ID=1\0",
+      "/bin/x\0x\0HERMES_HOME=/u/.hermes\0CLAUDE_CODE_PLUGIN_DIRS=/p\0",
+      "/bin/x\0x\0",
+    ] {
+      #expect(ProcessArguments.agentMarker(buffer(argc: 1, tail: Array(tail.utf8))) == nil)
+    }
+    #expect(ProcessArguments.agentMarker([1, 0]) == nil)
+  }
+
+  @Test func markerSurvivesTitleRewrite() {
+    let bytes = buffer(
+      argc: 4, tail: Array("/bin/x\0\0next-server (v15)\0\0\0\0CODEX_SESSION_ID=s\0".utf8))
+    #expect(ProcessArguments.agentMarker(bytes) == AgentMarker(agent: "Codex"))
+  }
+
   @Test func rejectsTruncatedHeader() {
     for bytes: [UInt8] in [[], [0], [0, 0, 0], buffer(argc: 1, tail: Array("/bin/x".utf8))] {
       #expect(ProcessArguments.parse(bytes) == nil)
