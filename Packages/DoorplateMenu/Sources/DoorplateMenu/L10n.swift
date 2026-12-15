@@ -73,6 +73,9 @@ public enum L10n {
     case settingsEditor = "settings.editor"
     case settingsEditorAutomatic = "settings.editorAutomatic"
     case settingsEditorNone = "settings.editorNone"
+    case settingsAgents = "settings.agents"
+    case settingsAgentsHint = "settings.agentsHint"
+    case settingsCopy = "settings.copy"
     case settingsAutoUpdate = "settings.autoUpdate"
     case settingsLoginRequiresApproval = "settings.loginRequiresApproval"
   }

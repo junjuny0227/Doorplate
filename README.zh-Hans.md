@@ -41,6 +41,8 @@ Doorplate 是一款 macOS 菜单栏应用，显示每个监听端口属于哪个
 - **显示内存。** 服务器的子菜单显示包括子进程在内的内存（`内存 412 MB`），分组显示合计。
 - **打开代码。** 子菜单中的**在 VS Code 中打开**（可在设置中选择 Cursor、Zed、JetBrains IDE 等）
   会打开服务器所在的仓库。
+- **配合编程智能体。** Claude Code 和 Codex 可以通过 MCP 查询端口属于哪个项目、获取空闲端口，
+  并且只停止它们自己启动的服务器（不会停止你的服务器）。
 - **持续更新。** 菜单打开时列表也会更新，长时间运行的服务器用橙色标记（`· 3d`）。
 - **应用内更新。** 使用经过签名的更新（Sparkle）。
 - **支持多种语言**：English、한국어、日本語 和 简体中文。
@@ -76,7 +78,7 @@ Doorplate 是一款 macOS 菜单栏应用，显示每个监听端口属于哪个
 ## 原则
 
 - **仅在本机运行。** Doorplate 读取 Mac 上的进程和套接字信息，只通过本地 unix 套接字与 Docker
-  通信，绝不会连接你的端口。
+  通信，绝不会连接你的端口。供编程智能体使用的 MCP 服务器只通过标准输入输出通信，不会打开端口。
 - **无需管理员权限。** 不使用 `sudo`，也不使用辅助工具。
 - **仅更新需要联网。** Mac 上的信息不会外传。唯一的请求是向 GitHub Pages 上的 appcast
   （`https://junjuny0227.github.io/Doorplate/appcast.xml`）检查更新；可在设置中关闭自动检查。
@@ -127,6 +129,19 @@ xattr -dr com.apple.quarantine /Applications/Doorplate.app
 Doorplate 每天检查一次更新；选择菜单中的**检查更新…**可立即检查。安装前会使用 Doorplate 的更新签名密钥
 验证更新。Homebrew cask 将更新交给应用自身处理（`auto_updates`），因此普通的 `brew upgrade` 会跳过它；
 `brew upgrade --cask --greedy doorplate` 则会通过 Homebrew 重新安装。
+
+### 编程智能体（MCP）
+
+应用内的 `doorplate-mcp` 是供编程智能体使用的 MCP 服务器。注册一次即可（设置窗口中也有同样的命令和复制按钮）：
+
+```sh
+claude mcp add --scope user doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+codex mcp add doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+```
+
+智能体可以使用三个工具：`list_servers`（端口、项目、文件夹、分支、PID、内存）、`find_free_port` 和
+`stop_server`。`stop_server` 只停止该智能体自己启动的服务器（它的后代进程）；对于其他服务器，会让智能体先询问你。
+容器只会列出，不会被停止。Homebrew cask 也会把 `doorplate-mcp` 链接到 PATH。
 
 ## 从源码构建
 

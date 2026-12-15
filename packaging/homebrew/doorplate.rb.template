@@ -11,6 +11,7 @@ cask "doorplate" do
   depends_on macos: :sonoma
 
   app "Doorplate.app"
+  binary "#{appdir}/Doorplate.app/Contents/MacOS/doorplate-mcp"
 
   zap trash: "~/Library/Preferences/io.github.junjuny0227.doorplate.plist"
 

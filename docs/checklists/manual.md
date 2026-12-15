@@ -43,6 +43,7 @@
 | 일반 macOS 서비스(시스템 포트 표시 켬) | `rapportd` 등 실행 파일 이름. 주소 복사만 제공하고 AirPlay 안내·종료 항목은 없음 | 미확인(사용자 점검) | |
 | Gradle 데몬 숨김 | 기본 숨김(숨김 수에 포함). 설정의 개발 도구 포트 표시를 켜면 `gradle daemon`으로 보임 | 미확인(사용자 점검) | |
 | 코딩 에이전트 숨김(계획 10) | Claude Code 세션, 에이전트 폴더 안 플러그인 서버·게이트웨이가 기본 숨김(숨김 수에 포함). 개발 도구 포트 표시를 켜면 `Claude Code`, 플러그인 이름 등으로 보임 | 실제 스캔만: `claude`(Claude Code), `~/.claude/plugins` 안의 `superpowers`, `~/.hermes`의 게이트웨이가 개발 도구로 분류됨. 메뉴 화면은 미확인 | 2026-12-14 |
+| 에이전트 MCP(계획 11) | 번들의 `doorplate-mcp`에 stdio로 `initialize` → `list_servers` → `find_free_port` → `stop_server`. 같은 계보에서 띄운 서버는 `startedByYou: true`이고 꺼지며, 부모가 launchd인 서버는 거절되고 살아 있다. 컨테이너는 거절 | 통과(Debug 번들, 8796 자기 계보·8797 launchd): 8796 종료, 8797 거절 후 생존, 빈 포트 8798. Claude Code에 등록해 실제 에이전트가 부르는 것은 미확인 | 2026-12-15 |
 
 ## 성공 기준(스펙 2절)
 

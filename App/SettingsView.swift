@@ -55,6 +55,31 @@ import SwiftUI
         }
       }
       Toggle(L10n.text(.settingsAutoUpdate), isOn: $settings.checkForUpdates)
+      Section {
+        ForEach(AgentSetup.commands(appURL: Bundle.main.bundleURL), id: \.agent) { command in
+          LabeledContent {
+            HStack {
+              Text(verbatim: command.text)
+                .font(.system(.caption, design: .monospaced))
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .textSelection(.enabled)
+              Button(L10n.text(.settingsCopy)) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(command.text, forType: .string)
+              }
+            }
+          } label: {
+            Text(verbatim: command.agent)
+          }
+        }
+      } header: {
+        Text(L10n.text(.settingsAgents))
+      } footer: {
+        Text(L10n.text(.settingsAgentsHint))
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
     }
     .formStyle(.grouped)
     .frame(width: 480)

@@ -47,6 +47,8 @@ Doorplate는 열려 있는 포트마다 어느 프로젝트의 서버인지 보�
   (`메모리 412 MB`), 묶음에는 합계를 보여 줍니다.
 - **코드를 엽니다.** 하위 메뉴의 **VS Code에서 열기**(설정에서 Cursor, Zed, JetBrains IDE 등
   선택)로 서버의 저장소를 엽니다.
+- **코딩 에이전트와 함께 씁니다.** Claude Code와 Codex가 MCP로 포트의 주인 프로젝트를
+  묻고, 빈 포트를 받고, 자기가 띄운 서버만 끕니다(사용자가 띄운 서버는 끄지 않습니다).
 - **실시간으로 바뀝니다.** 메뉴를 연 채로도 목록이 갱신되고, 오래 켜진 서버는 주황
   글자(`· 3일째`)로 표시합니다.
 - **스스로 업데이트합니다.** 서명된 업데이트를 받습니다(Sparkle).
@@ -84,7 +86,8 @@ Doorplate는 열려 있는 포트마다 어느 프로젝트의 서버인지 보�
 ## 원칙
 
 - **로컬 전용.** 프로세스와 소켓 정보는 Mac 안에서만 읽고, Docker와는 로컬 unix
-  소켓으로만 통신합니다. 포트에 접속해 확인하지 않습니다.
+  소켓으로만 통신합니다. 포트에 접속해 확인하지 않습니다. 코딩 에이전트용 MCP 서버는
+  표준 입출력으로만 통신하고 포트를 열지 않습니다.
 - **관리자 권한 없음.** `sudo`도, 별도 도우미 도구도 쓰지 않습니다.
 - **네트워크는 업데이트 확인뿐.** Mac 밖으로 보내는 정보는 없습니다. 요청은 GitHub
   Pages의 appcast(`https://junjuny0227.github.io/Doorplate/appcast.xml`)로 하는
@@ -142,6 +145,21 @@ package.json 같은 프로젝트 파일을 읽습니다."). 거부하면 그 서
 누릅니다. 업데이트는 설치 전에 Doorplate의 업데이트 서명 키로 검증합니다. Homebrew
 cask는 업데이트를 앱에 맡기므로(`auto_updates`) 일반 `brew upgrade`는 건너뜁니다.
 Homebrew로 다시 설치하려면 `brew upgrade --cask --greedy doorplate`를 씁니다.
+
+### 코딩 에이전트(MCP)
+
+앱 안의 `doorplate-mcp`는 코딩 에이전트용 MCP 서버입니다. 한 번 등록하면 됩니다(설정 창에
+복사 버튼과 함께 같은 명령이 있습니다).
+
+```sh
+claude mcp add --scope user doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+codex mcp add doorplate -- /Applications/Doorplate.app/Contents/MacOS/doorplate-mcp
+```
+
+에이전트는 도구 세 개를 쓸 수 있습니다: `list_servers`(포트, 프로젝트, 폴더, 브랜치, PID,
+메모리), `find_free_port`, `stop_server`. `stop_server`는 그 에이전트가 직접 띄운 서버(에이전트의
+자손 프로세스)만 끄고, 다른 서버는 사용자에게 물어보라고 답합니다. 컨테이너는 목록에만 나오고
+끄지 않습니다. Homebrew cask는 `doorplate-mcp`를 PATH에도 연결합니다.
 
 ## 소스에서 빌드
 

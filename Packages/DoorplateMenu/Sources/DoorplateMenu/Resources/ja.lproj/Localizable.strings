@@ -62,3 +62,6 @@
 "settings.editor" = "エディタ";
 "settings.editorAutomatic" = "自動";
 "settings.editorNone" = "対応するエディタがインストールされていません。";
+"settings.agents" = "コーディングエージェント";
+"settings.agentsHint" = "Claude Code や Codex がサーバの一覧と空いているポートを確認し、自分で起動したサーバだけを停止できるようにします。ターミナルで次のどちらかのコマンドを実行してください。";
+"settings.copy" = "コピー";

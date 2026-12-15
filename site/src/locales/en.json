@@ -79,7 +79,7 @@
       },
       "stop": {
         "title": "Stops carefully",
-        "text": "Stop sends SIGTERM; regular apps get the same quit request as ⌘Q. If it is still running ten seconds later, Doorplate offers to wait or force stop. Containers stop through the Docker API; Docker itself and macOS services are never stopped. Two or more servers of one project sit under one header whose Stop All asks once before stopping them. Each submenu also shows the server's memory, child processes included, and a group shows its total. Open in VS Code (or the editor you pick) opens the server's repository."
+        "text": "Stop sends SIGTERM; regular apps get the same quit request as ⌘Q. If it is still running ten seconds later, Doorplate offers to wait or force stop. Containers stop through the Docker API; Docker itself and macOS services are never stopped. Two or more servers of one project sit under one header whose Stop All asks once before stopping them. Each submenu also shows the server's memory, child processes included, and a group shows its total. Open in VS Code (or the editor you pick) opens the server's repository. Coding agents (Claude Code, Codex) can use Doorplate over MCP to list servers, get a free port and stop only the servers they started."
       },
       "live": {
         "title": "Stays live",
@@ -100,7 +100,7 @@
     "items": {
       "local": {
         "title": "Local only",
-        "text": "Doorplate reads process and socket information on your Mac and talks to Docker only through its local unix socket. It never connects to your ports."
+        "text": "Doorplate reads process and socket information on your Mac and talks to Docker only through its local unix socket. It never connects to your ports. The MCP server for coding agents talks over stdin and stdout and opens no port."
       },
       "admin": {
         "title": "No administrator rights",
