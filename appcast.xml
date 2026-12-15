@@ -2,6 +2,14 @@
 <rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
     <channel>
         <item>
+            <title>Doorplate 0.10.0</title>
+            <pubDate>Tue, 15 Dec 2026 04:58:09 +0000</pubDate>
+            <sparkle:version>15</sparkle:version>
+            <sparkle:shortVersionString>0.10.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/junjuny0227/Doorplate/releases/download/v0.10.0/Doorplate-0.10.0.zip" length="3108798" type="application/octet-stream" sparkle:edSignature="QdSqPkJOOO4ywAzBaHGk5b3W+47+5fqgDJ1OkPx7CCUkFw0P6sW2VLYi6RLqTPnYjrplF89lPkO7FI87O4hkBg=="></enclosure>
+        </item>
+        <item>
             <title>Doorplate 0.9.0</title>
             <pubDate>Tue, 15 Dec 2026 02:38:12 +0000</pubDate>
             <sparkle:version>14</sparkle:version>
