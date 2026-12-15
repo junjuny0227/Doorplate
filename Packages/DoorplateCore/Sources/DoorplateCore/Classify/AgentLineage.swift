@@ -1,6 +1,6 @@
-import DoorplateCore
-
-/// Which processes an agent may stop through MCP: only its own descendants (spec 6.5).
+/// Process ancestry questions about coding agents: which agent called the MCP server and may
+/// stop which processes (spec 6.5), and whether an agent-started server still has its agent
+/// (spec 7.6).
 public enum AgentLineage {
   /// The agent that started this MCP server: the nearest ancestor that is a coding agent
   /// (spec 7.5), else the direct parent. Agents may launch MCP servers through `npx` or a shell.
