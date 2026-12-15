@@ -67,7 +67,7 @@ pid 재확인과 단계적 종료(SIGTERM → 확인 후 SIGKILL)는 Berth와 ma
 | 기능 | 하는 앱 | 판단 |
 |---|---|---|
 | git 브랜치 표시 | Port Menu, markoradak/portbar | MVP에서 뺀다. 15절에서 검토 |
-| CLI, MCP 서버 | Portpourri, laurenschristian/portbar | 뺀다. `doorplate-scan`은 진단용이다 |
+| 사람용 CLI | Portpourri, laurenschristian/portbar | 뺀다. `doorplate-scan`은 진단용이다. 에이전트용 MCP 서버는 계획 11에서 넣었다(6.5절) |
 | 유휴 서버 자동 종료 | laurenschristian/portbar | 하지 않는다(5절: 사용자가 고를 때만 종료) |
 | 포트 고정, 변화 알림 | Berth, markoradak/portbar | 뺀다. 15절 |
 | 공증 | Port Menu, Berth, Portpourri, markoradak/portbar | 하지 않는다(13절). 첫 실행에서 불리하다는 점을 알고 감수한다 |
@@ -170,7 +170,10 @@ project.yml                  XcodeGen 설정 (생성된 .xcodeproj는 커밋하�
 Packages/DoorplateCore/
   Sources/DoorplateCore/
   Sources/doorplate-scan/    진단 명령
+  Sources/DoorplateMCP/      에이전트용 MCP 도구와 JSON-RPC (6.5절)
+  Sources/doorplate-mcp/     MCP 서버 실행 파일 (앱 번들 Contents/MacOS에 들어감)
   Tests/DoorplateCoreTests/
+  Tests/DoorplateMCPTests/
   Tests/Fixtures/            scenarios/, docker/, expected/
 Packages/DoorplateMenu/       AppKit 허용, 메뉴 코드·문구·표시 규칙
   Sources/DoorplateMenu/      MenuBuilder, StatusBadge, StopCoordinator, SettingsStore, L10n
